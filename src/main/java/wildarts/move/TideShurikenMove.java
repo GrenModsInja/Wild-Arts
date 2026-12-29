@@ -1,10 +1,9 @@
 package wildarts.move;
 
 import wildarts.ModContent;
+import wildarts.MoveSound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 
@@ -31,8 +30,7 @@ public class TideShurikenMove extends Move {
 			Projectile.spawnProjectile(new TideStar(level, player, star, damage(moveLevel)), level, star, projectile ->
 				projectile.shootFromRotation(player, player.getXRot(), player.getYRot() + turn, 0, SPEED, 0.3F));
 		}
-		level.playSound(null, player.getX(), player.getY(), player.getZ(),
-			SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 0.8F, 1.5F);
+		MoveSound.TIDE_THROW.play(level, player.position());
 		return true;
 	}
 }

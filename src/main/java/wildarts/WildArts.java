@@ -18,6 +18,7 @@ public class WildArts implements ModInitializer {
 		StarCosts.load();
 		Moves.register();
 		ModContent.register();
+		MoveSound.register();
 		ScrollLoot.register();
 		DelayedActions.register();
 		PlayerData.register();

@@ -1,10 +1,9 @@
 package wildarts.move;
 
 import wildarts.ModContent;
+import wildarts.MoveSound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 
@@ -31,8 +30,7 @@ public class RimeShardMove extends Move {
 		ItemStack item = new ItemStack(ModContent.RIME_SHARD_ITEM);
 		Projectile.spawnProjectile(new RimeShard(level, player, item, damage(moveLevel), moveLevel >= MAX_LEVEL), level, item, projectile ->
 			projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, SPEED, 0.3F));
-		level.playSound(null, player.getX(), player.getY(), player.getZ(),
-			SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.8F, 0.7F);
+		MoveSound.RIME_THROW.play(level, player.position());
 		return true;
 	}
 }

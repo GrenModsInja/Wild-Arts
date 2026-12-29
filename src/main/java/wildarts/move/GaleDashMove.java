@@ -1,13 +1,13 @@
 package wildarts.move;
 
 import net.minecraft.world.entity.LivingEntity;
+import wildarts.MoveEffect;
+import wildarts.MoveSound;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 /** Launches the player where they are looking. Levels 3 and 5 go farther. */
@@ -37,9 +37,8 @@ public class GaleDashMove extends Move {
 		// Players move themselves, so the new speed has to be sent to them.
 		player.connection.send(new ClientboundSetEntityMotionPacket(player));
 
-		level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.5, player.getZ(), 18, 0.3, 0.3, 0.3, 0.05);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(),
-			SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.7F, 1.3F);
+		MoveEffect.follow(level, MoveEffect.Kind.DASH, player);
+		MoveSound.GALE_DASH.play(level, player.position());
 		return true;
 	}
 

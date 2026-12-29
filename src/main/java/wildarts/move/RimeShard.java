@@ -2,12 +2,13 @@ package wildarts.move;
 
 import net.minecraft.world.entity.player.Player;
 import wildarts.ModContent;
+import wildarts.MoveEffect;
+import wildarts.MoveSound;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -49,6 +50,12 @@ public class RimeShard extends MoveProjectile {
 	}
 
 	@Override
+	protected void land(ServerLevel level, Vec3 at) {
+		MoveEffect.show(level, MoveEffect.Kind.ICE, at, shatterRadius);
+		MoveSound.RIME_SHATTER.play(level, at);
+	}
+
+	@Override
 	protected void onHit(HitResult hit) {
 		super.onHit(hit);
 		if (level() instanceof ServerLevel level && getOwner() instanceof ServerPlayer player) {
@@ -59,8 +66,6 @@ public class RimeShard extends MoveProjectile {
 					freeze(level, player, target);
 				}
 			}
-			level.sendParticles(ParticleTypes.SNOWFLAKE, hit.getLocation().x, hit.getLocation().y, hit.getLocation().z,
-				50, shatterRadius / 3, 0.4, shatterRadius / 3, 0.05);
 		}
 	}
 
@@ -80,15 +85,15 @@ public class RimeShard extends MoveProjectile {
 			Marks.makeFreezeProof(target);
 		}
 		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, FREEZE_LEVEL), player);
+		Marks.encase(target, ticks);
+		MoveSound.FREEZE.play(level, target.position());
 		Hits.celebrate(level, player, target, Combo.FREEZE);
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
-		if (level().isClientSide()) {
-			level().addParticle(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.1, getZ(), 0, 0, 0);
-		} else if (tickCount > MAX_AGE_TICKS) {
+		if (!level().isClientSide() && tickCount > MAX_AGE_TICKS) {
 			discard();
 		}
 	}
@@ -101,10 +106,5 @@ public class RimeShard extends MoveProjectile {
 	@Override
 	protected ParticleOptions getParticle() {
 		return ParticleTypes.SNOWFLAKE;
-	}
-
-	@Override
-	protected SoundEvent getHitSound() {
-		return SoundEvents.PLAYER_HURT_FREEZE;
 	}
 }

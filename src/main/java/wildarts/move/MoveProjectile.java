@@ -7,6 +7,8 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableBa
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** A flying shot from a move. Minecraft's own thrown balls only do whole numbers of damage; these can do 3.5. */
 abstract class MoveProjectile extends ThrowableBallProjectile {
@@ -23,6 +25,17 @@ abstract class MoveProjectile extends ThrowableBallProjectile {
 
 	/** The move this shot belongs to. */
 	protected abstract Move move();
+
+	/** The effect and sound where it lands. */
+	protected abstract void land(ServerLevel level, Vec3 at);
+
+	@Override
+	protected void onHit(HitResult hit) {
+		super.onHit(hit);
+		if (level() instanceof ServerLevel level) {
+			land(level, hit.getLocation());
+		}
+	}
 
 	/** Zero, because {@link #hurt} does the damage instead. */
 	@Override

@@ -72,6 +72,7 @@ public final class MoveNetworking {
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(SyncStarCosts.TYPE, SyncStarCosts.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Callout.TYPE, Callout.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MoveEffect.TYPE, MoveEffect.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((connection, sender, server) -> {
 			if (ServerPlayNetworking.canSend(connection.getPlayer(), SyncStarCosts.TYPE)) {
 				ServerPlayNetworking.send(connection.getPlayer(), new SyncStarCosts(StarCosts.current()));

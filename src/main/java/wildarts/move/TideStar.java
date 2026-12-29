@@ -2,10 +2,11 @@ package wildarts.move;
 
 import net.minecraft.server.level.ServerLevel;
 import wildarts.ModContent;
+import wildarts.MoveEffect;
+import wildarts.MoveSound;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -35,6 +36,12 @@ public class TideStar extends MoveProjectile {
 		return Moves.TIDE_SHURIKEN;
 	}
 
+	@Override
+	protected void land(ServerLevel level, Vec3 at) {
+		MoveEffect.show(level, MoveEffect.Kind.SPLASH, at, 1);
+		MoveSound.TIDE_SPLASH.play(level, at);
+	}
+
 	/** Leaves the target soaked, ready for a combo. */
 	@Override
 	protected boolean hurt(ServerLevel level, LivingEntity target) {
@@ -57,10 +64,7 @@ public class TideStar extends MoveProjectile {
 	@Override
 	public void tick() {
 		super.tick();
-		if (level().isClientSide()) {
-			level().addParticle(ParticleTypes.SPLASH, getX(), getY() + 0.1, getZ(), 0, 0, 0);
-			level().addParticle(ParticleTypes.FALLING_WATER, getX(), getY() + 0.1, getZ(), 0, 0, 0);
-		} else if (tickCount > MAX_AGE_TICKS) {
+		if (!level().isClientSide() && tickCount > MAX_AGE_TICKS) {
 			discard();
 		}
 	}
@@ -73,10 +77,5 @@ public class TideStar extends MoveProjectile {
 	@Override
 	protected ParticleOptions getParticle() {
 		return ParticleTypes.SPLASH;
-	}
-
-	@Override
-	protected SoundEvent getHitSound() {
-		return SoundEvents.GENERIC_SPLASH;
 	}
 }

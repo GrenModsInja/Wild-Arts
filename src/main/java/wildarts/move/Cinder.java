@@ -1,10 +1,12 @@
 package wildarts.move;
 
 import wildarts.ModContent;
+import wildarts.MoveEffect;
+import wildarts.MoveSound;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,6 +39,12 @@ public class Cinder extends MoveProjectile {
 	}
 
 	@Override
+	protected void land(ServerLevel level, Vec3 at) {
+		MoveEffect.show(level, MoveEffect.Kind.EMBERS, at, 1);
+		MoveSound.CINDER_HIT.play(level, at);
+	}
+
+	@Override
 	protected void onHitEntity(EntityHitResult hit) {
 		if (!(level() instanceof ServerLevel level) || !(hit.getEntity() instanceof LivingEntity target)) {
 			return;
@@ -52,9 +60,9 @@ public class Cinder extends MoveProjectile {
 	public void tick() {
 		super.tick();
 		if (level().isClientSide()) {
-			level().addParticle(ParticleTypes.FLAME, getX(), getY() + 0.1, getZ(), 0, 0, 0);
-			level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 0.1, getZ(), 0, 0, 0);
-		} else if (isInWater()) {
+			return;
+		}
+		if (isInWater()) {
 			playSound(SoundEvents.FIRE_EXTINGUISH, 0.4F, 1.6F);
 			discard();
 		} else if (tickCount > MAX_AGE_TICKS) {
@@ -70,10 +78,5 @@ public class Cinder extends MoveProjectile {
 	@Override
 	protected ParticleOptions getParticle() {
 		return ParticleTypes.FLAME;
-	}
-
-	@Override
-	protected SoundEvent getHitSound() {
-		return SoundEvents.GENERIC_BURN;
 	}
 }
