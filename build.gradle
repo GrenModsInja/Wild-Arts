@@ -1,0 +1,158 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+repositories {
+	// Add repositories to retrieve artifacts from in here.
+	// You should only use this when depending on other mods because
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
+	// for more information about repositories.
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"wildarts" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+// Tests that open real Minecraft: ./gradlew runClientGameTest runClientGameTest2 runClientGameTest3 runClientGameTest4 runClientGameTest5
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "wildarts-test"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+// Five parts in separate game folders, so they can run at the same time.
+loom.runs {
+	clientGameTest {
+		property "wildarts.test", "WildArtsTest"
+	}
+	clientGameTest2 {
+		inherit clientGameTest
+		property "wildarts.test", "LootAndElementsTest"
+		runDir "build/run/clientGameTest2"
+	}
+	clientGameTest3 {
+		inherit clientGameTest
+		property "wildarts.test", "MenuTest"
+		runDir "build/run/clientGameTest3"
+	}
+	clientGameTest4 {
+		inherit clientGameTest
+		property "wildarts.test", "LevelTest"
+		runDir "build/run/clientGameTest4"
+	}
+	clientGameTest5 {
+		inherit clientGameTest
+		property "wildarts.test", "ComboTest"
+		runDir "build/run/clientGameTest5"
+	}
+
+	// Every move in a normal world, plus pictures for the mod page: ./gradlew runTestNormalWorld
+	testNormalWorld {
+		inherit clientGameTest
+		property "wildarts.test", "NormalWorldTest"
+		property "wildarts.pictures", file("build/pictures").absolutePath
+		runDir "build/run/testNormalWorld"
+	}
+
+	// Three parts, each with a separate server and two players, so they can run at the same time:
+	// ./gradlew runTestServer runTestAlice runTestBob
+	// ./gradlew runTestComboServer runTestComboAlice runTestComboBob
+	// ./gradlew runTestFreezeServer runTestFreezeAlice runTestFreezeBob
+	["": "basics", "Combo": "combos", "Freeze": "freezes"].each { prefix, part ->
+		create("test" + prefix + "Server") {
+			server()
+			source sourceSets.main
+			runDir "build/run/test" + prefix + "Server"
+			// Lucky effects always or never happen, so the results are the same every time.
+			property "wildarts.testChance", part == "combos" ? "0" : "100"
+		}
+		["Alice", "Bob"].each { player ->
+			create("test" + prefix + player) {
+				inherit clientGameTest
+				property "wildarts.test", "MultiplayerTest"
+				property "wildarts.part", part
+				property "fabric.client.gametest.disableNetworkSynchronizer", "true"
+				programArgs "--username", player
+				runDir "build/run/test" + prefix + player
+			}
+		}
+	}
+}
+
+// Each multiplayer test starts in a new world, so nothing is left over from the last one.
+["Server", "ComboServer", "FreezeServer"].each { server ->
+	def freshWorld = tasks.register("freshTest" + server + "World", Delete) {
+		delete "build/run/test" + server + "/world"
+	}
+	tasks.matching { it.name == "runTest" + server }.configureEach {
+		dependsOn freshWorld
+	}
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+
+jar {
+	from("LICENSE") {
+		rename { "LICENSE_wild-arts" }
+	}
+}
+
+// configure the maven publication
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+
+	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+	repositories {
+		// Add repositories to publish to here.
+		// Notice: This block does NOT have the same function as the block in the top level.
+		// The repositories here will be used for publishing your artifact, not for
+		// retrieving dependencies.
+	}
+}

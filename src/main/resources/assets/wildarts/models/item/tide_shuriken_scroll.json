@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "wildarts:item/tide_shuriken_scroll"
+  }
+}

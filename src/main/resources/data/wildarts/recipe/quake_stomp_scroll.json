@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:diamond",
+    "minecraft:tnt",
+    "minecraft:tnt",
+    "minecraft:iron_block"
+  ],
+  "result": {
+    "id": "wildarts:quake_stomp_scroll"
+  }
+}

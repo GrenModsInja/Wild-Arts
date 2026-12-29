@@ -1,0 +1,273 @@
+package wildarts.test;
+
+import com.google.gson.JsonParseException;
+import wildarts.StarCosts;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.serialization.JsonOps;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.phys.AABB;
+import wildarts.ModContent;
+import wildarts.PlayerData;
+import wildarts.PlayerMoves;
+import wildarts.move.Move;
+import wildarts.move.Moves;
+import wildarts.move.TideStar;
+
+/** Leveling moves up with scrolls, what each star gives, and crafting. */
+public class LevelTest extends MoveTest {
+	@Override
+	protected void play() {
+		oldSavesStillLoad();
+		configIsChecked();
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			prepare(world);
+			crafting();
+			scrollsLevelUp();
+			damageGoesUpAtThree();
+			tideThrowsFive();
+			quakeReachesFarther();
+			cinderFiresFive();
+			rimeReachesFarther();
+			arcJumpsToFour();
+			galeGoesFarther();
+		}
+	}
+
+	private void oldSavesStillLoad() {
+		PlayerMoves old = PlayerMoves.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(
+			"{\"learned\":[\"arc_bolt\"],\"slots\":[\"arc_bolt\",\"\",\"\",\"\"]}")).getOrThrow();
+		check(old.level("arc_bolt") == 1 && old.level("gale_dash") == 0, "A save from before stars loads wrongly: " + old);
+		PlayerMoves extra = old.addScroll("arc_bolt").addScroll("arc_bolt");
+		PlayerMoves loaded = PlayerMoves.CODEC.encodeStart(JsonOps.INSTANCE, extra)
+			.flatMap(json -> PlayerMoves.CODEC.parse(JsonOps.INSTANCE, json)).getOrThrow();
+		check(loaded.equals(extra), "Stars are lost when saving");
+	}
+
+	private void configIsChecked() {
+		check(StarCosts.current().equals(List.of(2, 4, 8, 16)), "Wrong normal costs: " + StarCosts.current());
+		check(StarCosts.parse("{\"scrollsPerStar\": [1, 2, 3, 4]}").equals(List.of(1, 2, 3, 4)), "Good settings were not read");
+		for (String bad : List.of("", "{\"scrollsPerStar\": [1, 2]}", "{\"scrollsPerStar\": [0, 1, 2, 3]}",
+			"{\"scrollsPerStar\": null}", "{\"scrollsPerStar\": [\"many\", 1, 2, 3]}", "{\"scrollsPerStar\": [1, 2, 3, null]}")) {
+			boolean refused = false;
+			try {
+				StarCosts.parse(bad);
+			} catch (IllegalArgumentException | JsonParseException expected) {
+				refused = true;
+			}
+			check(refused, "Broken settings were accepted: " + bad);
+		}
+	}
+
+	private void crafting() {
+		check(craft("paper", "nautilus_shell", "prismarine_crystals", "prismarine_crystals", "lapis_block").is(ModContent.scroll(Moves.TIDE_SHURIKEN)), "Tide recipe");
+		check(craft("paper", "breeze_rod", "phantom_membrane", "phantom_membrane").is(ModContent.scroll(Moves.GALE_DASH)), "Gale recipe");
+		check(craft("paper", "diamond", "tnt", "tnt", "iron_block").is(ModContent.scroll(Moves.QUAKE_STOMP)), "Quake recipe");
+		check(craft("paper", "blaze_rod", "blaze_rod", "ghast_tear").is(ModContent.scroll(Moves.CINDER_BURST)), "Cinder recipe");
+		check(craft("paper", "diamond", "blue_ice", "blue_ice").is(ModContent.scroll(Moves.RIME_SHARD)), "Rime recipe");
+		check(craft("paper", "echo_shard", "lightning_rod", "lightning_rod").is(ModContent.scroll(Moves.ARC_BOLT)), "Arc recipe");
+		check(craft("paper", "feather", "feather", "sugar", "sugar").isEmpty(), "The old, easy recipe still works");
+	}
+
+	private ItemStack craft(String... names) {
+		return server(player -> {
+			List<ItemStack> grid = new ArrayList<>();
+			for (String name : names) {
+				var item = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(name));
+				check(!new ItemStack(item).isEmpty(), "No item called " + name);
+				grid.add(new ItemStack(item));
+			}
+			while (grid.size() < 9) {
+				grid.add(ItemStack.EMPTY);
+			}
+			CraftingInput input = CraftingInput.of(3, 3, grid);
+			return player.level().getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, player.level())
+				.map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+		});
+	}
+
+	/** 31 scrolls in all, one at a time with real clicks. The next one is not used up. */
+	private void scrollsLevelUp() {
+		for (int used = 1; used <= 32; used++) {
+			// Refill now and then, because scrolls only stack to 16.
+			if (used % 16 == 1) {
+				server(player -> {
+					player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.scroll(Moves.RIME_SHARD), 16));
+					return null;
+				});
+				context.waitTicks(5);
+			}
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+			context.waitTicks(6);
+			int level = client().level("rime_shard");
+			int expected = used >= 31 ? 5 : used >= 15 ? 4 : used >= 7 ? 3 : used >= 3 ? 2 : 1;
+			check(level == expected, "After " + used + " scrolls the move has " + level + " stars");
+			if (used == 4) {
+				check(client().progress("rime_shard") == 1, "Wrong progress: " + client().progress("rime_shard"));
+				press(InputConstants.KEY_E);
+				context.waitTicks(5);
+				pointAtHotbar();
+				context.takeScreenshot("scroll_tooltip");
+				press(InputConstants.KEY_ESCAPE);
+				context.waitTicks(3);
+			}
+		}
+		check(server(player -> player.getMainHandItem().getCount()) == 1, "A mastered move should not use up scrolls");
+		context.takeScreenshot("mastered");
+		server(player -> {
+			player.getInventory().clearContent();
+			return null;
+		});
+	}
+
+	private void pointAtHotbar() {
+		double[] spot = context.computeOnClient(minecraft -> {
+			double scale = minecraft.getWindow().getGuiScale();
+			// The first hotbar slot of the 176 by 166 inventory.
+			return new double[] {(minecraft.getWindow().getGuiScaledWidth() / 2.0 - 88 + 16) * scale,
+				(minecraft.getWindow().getGuiScaledHeight() / 2.0 - 83 + 150) * scale};
+		});
+		context.getInput().setCursorPos(spot[0], spot[1]);
+		context.waitTicks(5);
+	}
+
+	private void damageGoesUpAtThree() {
+		for (Move move : List.of(Moves.TIDE_SHURIKEN, Moves.CINDER_BURST, Moves.RIME_SHARD, Moves.ARC_BOLT, Moves.QUAKE_STOMP)) {
+			float weak = damageAt(move, 1);
+			float strong = damageAt(move, 3);
+			System.out.println("LEVEL " + move.id() + " did " + weak + " at one star and " + strong + " at three");
+			check(strong > weak + 0.4F, move.id() + " is not stronger at three stars");
+			check(strong < weak * 1.4F, move.id() + " got too strong: " + weak + " to " + strong);
+		}
+	}
+
+	/** Damage to an iron golem, which has no armor and plenty of health. */
+	private float damageAt(Move move, int level) {
+		equip(move, level);
+		summon("iron_golem", "~", "~3");
+		press(InputConstants.KEY_V);
+		context.waitTicks(18);
+		float lost = 100 - targetHealth();
+		int cooldown = server(player -> PlayerData.cooldownLeft(player, move));
+		check(cooldown > 0 && cooldown <= move.cooldownTicks(level), "Wrong cooldown for " + move.id() + ": " + cooldown);
+		clear();
+		return lost;
+	}
+
+	private void tideThrowsFive() {
+		equip(Moves.TIDE_SHURIKEN, 5);
+		press(InputConstants.KEY_V);
+		context.waitTicks(2);
+		int stars = server(player -> player.level().getEntitiesOfClass(TideStar.class,
+			new AABB(player.blockPosition()).inflate(40)).size());
+		check(stars == 5, "Tide Shuriken threw " + stars + " stars");
+		context.takeScreenshot("five_stars");
+		context.waitTicks(60);
+	}
+
+	private void quakeReachesFarther() {
+		for (int level : new int[] {1, 5}) {
+			equip(Moves.QUAKE_STOMP, level);
+			summon("husk", "~", "~5.8");
+			press(InputConstants.KEY_V);
+			context.waitTicks(5);
+			check(count(husk -> husk.getHealth() < 20) == (level == 5 ? 1 : 0), "Wrong Quake Stomp reach at " + level);
+			clear();
+		}
+	}
+
+	private void cinderFiresFive() {
+		equip(Moves.CINDER_BURST, 5);
+		summon("iron_golem", "~", "~3");
+		press(InputConstants.KEY_V);
+		context.waitTicks(26);
+		float lost = 100 - targetHealth();
+		check(lost >= 12.5F && lost <= 15.5F, "Five shots did " + lost);
+		clear();
+	}
+
+	private void rimeReachesFarther() {
+		for (int level : new int[] {1, 5}) {
+			equip(Moves.RIME_SHARD, level);
+			summon("husk", "~", "~6");
+			summon("husk", "~3.3", "~6");
+			press(InputConstants.KEY_V);
+			context.waitTicks(10);
+			check(count(husk -> husk.hasEffect(MobEffects.SLOWNESS)) == (level == 5 ? 2 : 1), "Wrong Rime Shard reach at " + level);
+			check(count(husk -> husk.hasEffect(MobEffects.SLOWNESS) && husk.getEffect(MobEffects.SLOWNESS).getDuration() > 80)
+				== (level == 5 ? 2 : 0), "Wrong slowing time at " + level);
+			clear();
+		}
+	}
+
+	private void arcJumpsToFour() {
+		for (int level : new int[] {1, 5}) {
+			equip(Moves.ARC_BOLT, level);
+			for (String x : List.of("~", "~1.5", "~-1.5", "~3", "~-3")) {
+				summon("husk", x, "~6");
+			}
+			press(InputConstants.KEY_V);
+			context.waitTicks(5);
+			check(count(husk -> husk.getHealth() < 20) == (level == 5 ? 5 : 3), "Wrong number of jumps at " + level);
+			clear();
+		}
+	}
+
+	private void galeGoesFarther() {
+		double last = 0;
+		for (int level : new int[] {1, 3, 5}) {
+			equip(Moves.GALE_DASH, level);
+			command("tp @p ~ ~ ~ 0 0");
+			context.waitTicks(3);
+			double before = server(player -> player.getZ());
+			press(InputConstants.KEY_V);
+			context.waitTicks(25);
+			double moved = server(player -> player.getZ()) - before;
+			System.out.println("LEVEL gale_dash went " + moved + " at " + level);
+			check(moved > last + 0.7, "Gale Dash did not go farther at " + level + ": " + moved);
+			last = moved;
+			command("tp @p ~ ~ ~-" + moved);
+			context.waitTicks(5);
+		}
+	}
+
+	private void equip(Move move, int level) {
+		server(player -> {
+			PlayerMoves moves = PlayerMoves.NONE.learn(move.id());
+			while (moves.level(move.id()) < level) {
+				moves = moves.addScroll(move.id());
+			}
+			player.setAttached(PlayerData.MOVES, moves);
+			player.removeAttached(PlayerData.COOLDOWNS);
+			return null;
+		});
+		context.waitTicks(5);
+	}
+
+	private void summon(String mob, String x, String z) {
+		command("execute at @p run summon minecraft:" + mob + " " + x + " ~ " + z + " {NoAI:1b,OnGround:1b,Tags:[\"target\"]}");
+		context.waitTicks(4);
+	}
+
+	private void clear() {
+		command("kill @e[tag=target]");
+		context.waitTicks(25);
+	}
+
+	private long count(Predicate<LivingEntity> test) {
+		return server(player -> player.level().getEntitiesOfClass(LivingEntity.class,
+			new AABB(player.blockPosition()).inflate(30), entity -> entity.entityTags().contains("target"))
+			.stream().filter(test).count());
+	}
+}

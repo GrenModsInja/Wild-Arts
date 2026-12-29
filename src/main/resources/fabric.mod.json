@@ -1,0 +1,21 @@
+{
+	"schemaVersion": 1,
+	"id": "wildarts",
+	"version": "${version}",
+	"name": "Wild Arts",
+	"description": "Learn elemental moves from scrolls, equip four, and swap between them in a fight.",
+	"authors": [],
+	"license": "MIT",
+	"icon": "assets/wildarts/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["wildarts.WildArts"],
+		"client": ["wildarts.client.WildArtsClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4.1",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,129 @@
+package wildarts.client;
+
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
+import wildarts.move.Combo;
+import wildarts.move.Matchup;
+import wildarts.move.Move;
+import wildarts.move.Moves;
+
+/** Two pages that explain the combos, and which mobs each move is strong or weak against. */
+public class GuideScreen extends Screen {
+	private static final int TOP = 32;
+	private static final int BOTTOM = 32;
+
+	private final Screen parent;
+	private boolean matchups;
+
+	public GuideScreen(Screen parent) {
+		super(Component.translatable("screen.wildarts.guide"));
+		this.parent = parent;
+	}
+
+	@Override
+	protected void init() {
+		addRenderableWidget(new SlantedButton(width / 2 - 104, height - 24, 100, 18,
+			Component.translatable(matchups ? "screen.wildarts.combos" : "screen.wildarts.matchups"), pressed -> {
+				matchups = !matchups;
+				rebuildWidgets();
+			}));
+		addRenderableWidget(new SlantedButton(width / 2 + 4, height - 24, 100, 18,
+			CommonComponents.GUI_BACK, pressed -> onClose()));
+	}
+
+	@Override
+	public void onClose() {
+		minecraft.gui.setScreen(parent);
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.fillGradient(0, 0, width, height, 0xB0080812, 0xD0080812);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		MoveScreen.drawTitle(graphics, font, Component.translatable(
+			matchups ? "screen.wildarts.matchups" : "screen.wildarts.combos"));
+		if (matchups) {
+			drawMatchups(graphics);
+		} else {
+			drawCombos(graphics);
+		}
+	}
+
+	private void drawCombos(GuiGraphicsExtractor graphics) {
+		int row = Math.min(48, (height - TOP - BOTTOM) / Combo.ALL.size());
+		for (int i = 0; i < Combo.ALL.size(); i++) {
+			Combo combo = Combo.ALL.get(i);
+			int y = top(row, Combo.ALL.size()) + i * row;
+			panel(graphics, y, row, combo.color());
+			int middle = y + (row - 4) / 2;
+			MoveHud.drawIcon(graphics, combo.first(), left() + 10, middle - 8, 0xFFFFFFFF);
+			graphics.text(font, "+", left() + 31, middle - 4, 0xFFFFFFFF);
+			MoveHud.drawIcon(graphics, combo.second(), left() + 42, middle - 8, 0xFFFFFFFF);
+			text(graphics, combo.displayName(), combo.description(), left() + 68, middle, combo.color());
+		}
+	}
+
+	private void text(GuiGraphicsExtractor graphics, Component name, Component description, int x, int middle, int color) {
+		List<FormattedCharSequence> lines = font.split(description, left() + panelWidth() - x - 8);
+		int y = middle - (lines.size() + 1) * 5 + 1;
+		graphics.text(font, name, x, y, 0xFF000000 | color);
+		for (FormattedCharSequence line : lines) {
+			y += 10;
+			graphics.text(font, line, x, y, 0xFFE0E0EC);
+		}
+	}
+
+	private void drawMatchups(GuiGraphicsExtractor graphics) {
+		List<Move> moves = Moves.all().stream().filter(move -> move.damage(1) > 0).toList();
+		int row = Math.min(40, (height - TOP - BOTTOM) / moves.size());
+		for (int i = 0; i < moves.size(); i++) {
+			Move move = moves.get(i);
+			int y = top(row, moves.size()) + i * row;
+			panel(graphics, y, row, move.color());
+			int middle = y + (row - 4) / 2;
+			MoveHud.drawIcon(graphics, move, left() + 10, middle - 8, 0xFFFFFFFF);
+			line(graphics, "\u25B2 ", move.goodAgainst(), middle - 10, Matchup.STRONG);
+			line(graphics, "\u25BC ", move.badAgainst(), middle + 2, Matchup.RESISTED);
+		}
+	}
+
+	private void line(GuiGraphicsExtractor graphics, String arrow, Component mobs, int y, Matchup matchup) {
+		graphics.text(font, Component.literal(arrow).append(Component.translatable("hint.wildarts." + matchup.id())).append(": ").append(mobs), left() + 34, y, 0xFF000000 | matchup.color());
+	}
+
+	private void panel(GuiGraphicsExtractor graphics, int y, int row, int color) {
+		graphics.pose().pushMatrix();
+		SlantedButton.lean(graphics, y + (row - 4) / 2F);
+		graphics.fillGradient(left(), y, left() + panelWidth(), y + row - 4, MoveCard.shade(color, 0.2F), MoveCard.shade(color, 0.32F));
+		graphics.fill(left(), y, left() + 3, y + row - 4, MoveCard.shade(color, 1));
+		graphics.outline(left(), y, panelWidth(), row - 4, ARGB.color(150, color));
+		graphics.pose().popMatrix();
+	}
+
+	private int top(int row, int rows) {
+		return TOP + (height - TOP - BOTTOM - row * rows) / 2;
+	}
+
+	private int panelWidth() {
+		return Math.min(400, width - 16);
+	}
+
+	private int left() {
+		return (width - panelWidth()) / 2;
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+}

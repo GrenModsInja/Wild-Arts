@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:blaze_rod",
+    "minecraft:blaze_rod",
+    "minecraft:ghast_tear"
+  ],
+  "result": {
+    "id": "wildarts:cinder_burst_scroll"
+  }
+}
