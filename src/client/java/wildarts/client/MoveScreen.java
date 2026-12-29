@@ -28,6 +28,8 @@ public class MoveScreen extends Screen {
 	/** Space below the cards for the description, slots and buttons. */
 	private static final int BELOW_CARDS = 124;
 	private static final int ARROW_SPACE = 24;
+	/** From one bottom button to the next. Four of them fit in the smallest window. */
+	private static final int BUTTON_STEP = 78;
 
 	private final List<MoveCard> cards = new ArrayList<>();
 	private final List<SlotButton> slots = new ArrayList<>();
@@ -81,12 +83,15 @@ public class MoveScreen extends Screen {
 				slotsLeft + i * (slotWidth + SLOT_GAP), height - 62, slotWidth, 28, pressed -> slot = index)));
 		}
 
-		addRenderableWidget(new SlantedButton(width / 2 - 142, height - 24, 92, 18,
+		int buttonsLeft = (width - 4 * BUTTON_STEP + 6) / 2;
+		addRenderableWidget(new SlantedButton(buttonsLeft, height - 24, BUTTON_STEP - 6, 18,
 			Component.translatable("screen.wildarts.clear"), pressed -> equip(PlayerMoves.EMPTY_SLOT))).active = !locked;
-		addRenderableWidget(new SlantedButton(width / 2 + 50, height - 24, 92, 18,
-			CommonComponents.GUI_DONE, pressed -> onClose()));
-		addRenderableWidget(new SlantedButton(width / 2 - 46, height - 24, 92, 18,
+		addRenderableWidget(new SlantedButton(buttonsLeft + BUTTON_STEP, height - 24, BUTTON_STEP - 6, 18,
 			Component.translatable("screen.wildarts.guide"), pressed -> minecraft.gui.setScreen(new GuideScreen(this))));
+		addRenderableWidget(new SlantedButton(buttonsLeft + 2 * BUTTON_STEP, height - 24, BUTTON_STEP - 6, 18,
+			Component.translatable("screen.wildarts.effects"), pressed -> minecraft.gui.setScreen(new EffectsScreen(this))));
+		addRenderableWidget(new SlantedButton(buttonsLeft + 3 * BUTTON_STEP, height - 24, BUTTON_STEP - 6, 18,
+			CommonComponents.GUI_DONE, pressed -> onClose()));
 		scrollTarget = Math.clamp(scrollTarget, 0, maxScroll());
 		scroll = scrollTarget;
 		placeCards();

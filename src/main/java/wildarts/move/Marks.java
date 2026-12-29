@@ -15,6 +15,9 @@ public final class Marks {
 	private static final AttachmentType<Long> SOAKED_UNTIL = mark("soaked_until");
 	private static final AttachmentType<Long> FROSTED_UNTIL = mark("frosted_until");
 
+	/** While this lasts, players see the target inside a block of ice. */
+	private static final AttachmentType<Long> FROZEN_UNTIL = mark("frozen_until");
+
 	/** Players who were just frozen can't be frozen again until this time, so nobody can be held still for a whole fight. */
 	private static final AttachmentType<Long> FREEZE_PROOF_UNTIL = mark("freeze_proof_until");
 	private static final AttachmentType<Long> PARALYSIS_PROOF_UNTIL = mark("paralysis_proof_until");
@@ -39,6 +42,10 @@ public final class Marks {
 
 	static void frost(LivingEntity target, int ticks) {
 		target.setAttached(FROSTED_UNTIL, target.level().getGameTime() + ticks);
+	}
+
+	static void encase(LivingEntity target, int ticks) {
+		target.setAttached(FROZEN_UNTIL, target.level().getGameTime() + ticks);
 	}
 
 	static void makeFreezeProof(LivingEntity target) {
@@ -70,6 +77,10 @@ public final class Marks {
 	/** Wet, and not a player who was frozen a moment ago. */
 	public static boolean canFreeze(LivingEntity target) {
 		return isWet(target) && isOver(target, FREEZE_PROOF_UNTIL);
+	}
+
+	public static boolean isFrozen(LivingEntity target) {
+		return !isOver(target, FROZEN_UNTIL);
 	}
 
 	public static boolean isFrosted(LivingEntity target) {

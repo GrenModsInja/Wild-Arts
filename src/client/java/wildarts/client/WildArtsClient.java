@@ -1,6 +1,8 @@
 package wildarts.client;
 
 import wildarts.MoveNetworking.Callout;
+import wildarts.client.effect.MoveEffects;
+import wildarts.client.effect.SpinningItemRenderer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import wildarts.StarCosts;
 import wildarts.MoveNetworking.SyncStarCosts;
@@ -72,6 +74,8 @@ public class WildArtsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(SyncStarCosts.TYPE,
 			(payload, context) -> StarCosts.useFromServer(payload.costs()));
 		ClientPlayConnectionEvents.DISCONNECT.register((connection, minecraft) -> StarCosts.reset());
+		ClientSettings.load();
+		MoveEffects.register();
 		registerRenderers();
 	}
 
@@ -98,7 +102,7 @@ public class WildArtsClient implements ClientModInitializer {
 
 	private static void registerRenderers() {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
-			ModContent.TIDE_STAR, context -> new ThrownItemRenderer<>(context, 1.5F, true));
+			ModContent.TIDE_STAR, context -> new SpinningItemRenderer<>(context, 1.5F));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
 			ModContent.CINDER, context -> new ThrownItemRenderer<>(context, 1.2F, true));
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,

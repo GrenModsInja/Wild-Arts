@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.2.0 (beta 2)
+
+Servers and players need to update together.
+
+### New effects
+- **Quake Stomp**: a shockwave that shows how far it reaches, flying debris, and cracks in the ground that fade. Blocks are never damaged.
+- **Arc Bolt**: branching lightning that flickers, with sparks where it hits.
+- **Tide Shuriken**: spinning stars, a water trail and a bigger splash.
+- **Gale Dash**: ribbons of wind that follow you.
+- **Cinder Burst**: a longer fire trail and a burst of embers.
+- **Rime Shard**: flying ice, and a ring that shows how far the frost reaches.
+- **Deep Freeze**: frozen targets are now inside a block of ice.
+
+### Also new
+- New sound mixes for every move, with subtitles.
+- A small screen shake for Quake Stomp. It never moves your aim.
+- An Effects button in the move menu: choose Full, Reduced or Minimal effects, and turn the screen shake on or off.
+- A new mod icon.
+
+Damage, cooldowns and drops are the same as in beta 1.
+
+## 0.1.0 (beta 1)
+
+First release.

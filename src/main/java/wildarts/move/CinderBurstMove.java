@@ -2,10 +2,9 @@ package wildarts.move;
 
 import wildarts.DelayedActions;
 import wildarts.ModContent;
+import wildarts.MoveSound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 
@@ -48,7 +47,6 @@ public class CinderBurstMove extends Move {
 		ItemStack item = new ItemStack(ModContent.CINDER_ITEM);
 		Projectile.spawnProjectile(new Cinder(level, player, item, damage), level, item, projectile ->
 			projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, SPEED, 0.5F));
-		level.playSound(null, player.getX(), player.getY(), player.getZ(),
-			SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.6F, 1.2F);
+		MoveSound.CINDER_SHOOT.play(level, player.position());
 	}
 }
