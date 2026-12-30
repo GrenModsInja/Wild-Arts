@@ -1,4 +1,8 @@
 {
+  "fabric:load_conditions": {
+    "condition": "wildarts:move_enabled",
+    "move": "gale_dash"
+  },
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

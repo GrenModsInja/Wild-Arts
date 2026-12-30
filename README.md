@@ -99,7 +99,7 @@ move menu shows each player the server's numbers.
 {
   "scrollsPerStar": [2, 4, 8, 16],
   "moves": {
-    "tide_shuriken": { "damage": 1.0, "cooldown": 1.0 }
+    "tide_shuriken": { "enabled": true, "damage": 1.0, "cooldown": 1.0 }
   }
 }
 ```
@@ -107,6 +107,7 @@ move menu shows each player the server's numbers.
 | Setting | What it does |
 |---|---|
 | `scrollsPerStar` | The extra scrolls for stars 2, 3, 4 and 5. The game remembers how many scrolls each player used, so changing this can give or take away stars |
+| `enabled` | `false` turns a move off: nobody can use, learn, craft or find it. Players who already learned it keep it and its stars for when it is turned on again |
 | `damage` | Multiplies the damage of a move, from 0.1 to 100. 1 is normal, 0.5 is half and 2 is double. For `gale_dash` it changes the Wildfire combo |
 | `cooldown` | Multiplies the time before a move can be used again, from 0.1 to 100 |
 
@@ -141,14 +142,15 @@ Needs Java 25.
   Each needs `eula.txt`, `server.properties`, `ops.json` and `whitelist.json` in its server folder
   (`testServer` on port 25599, `testComboServer` on 25600 and `testFreezeServer` on 25601, all in `build/run`),
   and `config/wildarts.json` there with `scrollsPerStar` set to `[1, 1, 1, 1]`. For `testServer`, also set the `damage` of
-  `quake_stomp` to 0.5 and its `cooldown` to 2.
+  `quake_stomp` to 0.5 and its `cooldown` to 2. For `testFreezeServer`, set `enabled` of `cinder_burst` to `false`.
 
 ## Adding a move
 
 1. Make a class in `src/main/java/wildarts/move` that extends `Move`.
 2. Add it to the list in `Moves`. Its scroll item is made for you.
 3. Add its name, description, damage, scroll hint, `strong` and `resisted` mobs, and `level3` and `level5` bonuses to `lang/en_us.json`, plus a scroll name.
-4. Add its art in `textures/gui/move` and `textures/item`, and copy another scroll's files in `items`, `models/item` and `recipe`.
+4. Add its art in `textures/gui/move` and `textures/item`, and copy another scroll's files in `items`, `models/item`, `recipe` and
+   `advancement/recipes/misc`. Change the move in their `fabric:load_conditions` too, so that turning the move off removes its recipe.
 5. Add where its scroll is found to `ScrollLoot`.
 6. List the mobs it is strong and weak against in `data/wildarts/tags/entity_type`, and add any new combo to `Combo`.
 

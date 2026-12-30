@@ -88,6 +88,15 @@ public class MultiplayerTest implements FabricClientGameTest {
 			command("item replace entity Alice weapon.mainhand with wildarts:" + move.id() + "_scroll");
 			context.waitFor(minecraft -> minecraft.player.getMainHandItem().is(ModContent.scroll(move)));
 			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+			if (PART.equals("freezes") && move == Moves.CINDER_BURST) {
+				// This server's file turns Cinder Burst off.
+				check(!move.enabled(), "Alice's game does not know that Cinder Burst is turned off");
+				context.waitTicks(20);
+				check(!moves().knows(move.id()), "Alice learned a move that is turned off");
+				check(context.computeOnClient(minecraft -> minecraft.player.getMainHandItem().getCount()) == 1, "The scroll was used up");
+				System.out.println("MULTI a turned off move can't be learned");
+				continue;
+			}
 			context.waitFor(minecraft -> PlayerData.moves(minecraft.player).knows(move.id()));
 		}
 

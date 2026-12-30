@@ -39,6 +39,11 @@ public abstract class Move {
 		return normalDamage(1) > 0;
 	}
 
+	/** Whether this server lets players use, learn and find it. */
+	public final boolean enabled() {
+		return ServerSettings.move(id).enabled();
+	}
+
 	/** Damage after the server's setting for this move. */
 	protected final float onThisServer(float damage) {
 		return damage * ServerSettings.move(id).damage();

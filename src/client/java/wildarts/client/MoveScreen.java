@@ -63,8 +63,8 @@ public class MoveScreen extends Screen {
 
 		cardHeight = Math.clamp(height - CARD_TOP - BELOW_CARDS, 70, 150);
 		cardWidth = Math.clamp(cardHeight * 5 / 9, 56, 76);
-		// Learned moves come first.
-		List<Move> moves = Moves.all().stream()
+		// Learned moves come first. A move that is turned off is only shown to players who learned it, since nobody else can get it.
+		List<Move> moves = Moves.all().stream().filter(move -> move.enabled() || shown.knows(move.id()))
 			.sorted(Comparator.comparing((Move move) -> !shown.knows(move.id()))).toList();
 		for (Move move : moves) {
 			cards.add(addRenderableWidget(new MoveCard(this, move, shown.knows(move.id()), cards.size(),
@@ -208,7 +208,7 @@ public class MoveScreen extends Screen {
 		super.extractBackground(graphics);
 		MoveCard card = highlighted();
 		Move move = card != null ? card.move : Moves.get(shown.slots().get(slot));
-		int color = move == null || card != null && !card.learned ? 0x5A5A70 : move.color();
+		int color = move == null || card != null && !card.available ? 0x5A5A70 : move.color();
 		graphics.fillGradient(0, 0, width, height, 0xB0080812, 0xD0080812);
 		// Wide leaning stripes in the color of the move being looked at.
 		graphics.pose().pushMatrix();
@@ -255,7 +255,7 @@ public class MoveScreen extends Screen {
 	boolean isPartner(Move move) {
 		MoveCard card = highlighted();
 		return card != null && card.move != move && card.learned
-			&& Combo.ALL.stream().anyMatch(combo -> combo.uses(move) && combo.uses(card.move));
+			&& Combo.ALL.stream().anyMatch(combo -> combo.enabled() && combo.uses(move) && combo.uses(card.move));
 	}
 
 	/** The card the player is pointing at, or null. */
@@ -267,11 +267,13 @@ public class MoveScreen extends Screen {
 		int y = height - BELOW_CARDS + 10;
 		MoveCard card = highlighted();
 		if (card == null) {
-			String hint = shown.learned().isEmpty() ? "none" : "hint";
+			String hint = Moves.all().stream().noneMatch(Move::enabled) ? "all_off" : shown.learned().isEmpty() ? "none" : "hint";
 			graphics.centeredText(font, Component.translatable("screen.wildarts." + hint), width / 2, y + 10, 0xFFC8C8D8);
 			return;
 		}
-		if (card.learned) {
+		if (!card.move.enabled()) {
+			graphics.centeredText(font, Component.translatable("screen.wildarts.turned_off"), width / 2, y, 0xFFFF7070);
+		} else if (card.learned) {
 			int level = levelOf(card.move);
 			float damage = card.move.damage(level);
 			Component stats = Component.translatable("screen.wildarts.stats",

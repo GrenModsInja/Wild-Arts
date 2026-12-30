@@ -84,11 +84,12 @@ public class WildArtsClient implements ClientModInitializer {
 		return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wildarts." + name, key, KEYS));
 	}
 
-	/** Skips empty slots. */
+	/** Skips empty slots, and moves the server turned off. */
 	private static void selectNextMove(PlayerMoves moves) {
 		for (int step = 1; step <= PlayerMoves.SLOT_COUNT; step++) {
 			int slot = (selectedSlot + step) % PlayerMoves.SLOT_COUNT;
-			if (Moves.get(moves.slots().get(slot)) != null) {
+			Move move = Moves.get(moves.slots().get(slot));
+			if (move != null && move.enabled()) {
 				selectedSlot = slot;
 				return;
 			}

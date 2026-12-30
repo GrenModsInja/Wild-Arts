@@ -50,7 +50,7 @@ class SlotButton extends SlantedButton {
 		boolean selected = screen.selectedSlot() == slot;
 		animate(selected || isHighlighted());
 		float flash = Math.clamp(1 - (Util.getMillis() - flashedAt) / (float) FLASH_TIME, 0, 1);
-		int color = move == null ? 0x5A5A70 : move.color();
+		int color = move == null || !move.enabled() ? 0x5A5A70 : move.color();
 		int x = getX();
 		int y = getY();
 		Font font = Minecraft.getInstance().font;
@@ -70,14 +70,14 @@ class SlotButton extends SlantedButton {
 
 		int textX = x + 8;
 		if (move != null) {
-			MoveHud.drawIcon(graphics, move, x + 6, y + (getHeight() - 16) / 2, 0xFFFFFFFF);
+			MoveHud.drawIcon(graphics, move, x + 6, y + (getHeight() - 16) / 2, move.enabled() ? 0xFFFFFFFF : MoveHud.TURNED_OFF);
 			textX = x + 25;
 		}
 		List<FormattedCharSequence> lines = font.split(name(), getRight() - textX - 1);
 		int count = Math.min(2, lines.size());
 		for (int i = 0; i < count; i++) {
 			graphics.text(font, lines.get(i), textX, y + getHeight() / 2 - count * 5 + 1 + i * 10,
-				move == null ? 0xFF9090A0 : 0xFFFFFFFF);
+				move == null || !move.enabled() ? 0xFF9090A0 : 0xFFFFFFFF);
 		}
 
 		// The flash covers everything, and a ring spreads out from it.

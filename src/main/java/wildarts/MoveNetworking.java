@@ -90,6 +90,10 @@ public final class MoveNetworking {
 			return;
 		}
 		Move move = Moves.get(PlayerData.moves(player).slots().get(slot));
+		if (move != null && !move.enabled()) {
+			player.sendOverlayMessage(Component.translatable("message.wildarts.turned_off", move.displayName()));
+			return;
+		}
 		if (move == null || PlayerData.cooldownLeft(player, move) > 0) {
 			return;
 		}
@@ -100,7 +104,8 @@ public final class MoveNetworking {
 
 	private static void equipMove(ServerPlayer player, int slot, String move) {
 		PlayerMoves moves = PlayerData.moves(player);
-		if (!isSlot(slot) || !(move.equals(PlayerMoves.EMPTY_SLOT) || moves.knows(move))) {
+		boolean allowed = move.equals(PlayerMoves.EMPTY_SLOT) || moves.knows(move) && ServerSettings.move(move).enabled();
+		if (!isSlot(slot) || !allowed) {
 			return;
 		}
 		if (PlayerData.inCombat(player)) {

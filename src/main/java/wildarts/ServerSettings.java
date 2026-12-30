@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import io.netty.buffer.ByteBuf;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -31,11 +32,11 @@ import wildarts.move.Moves;
  * @param moves the settings of each move, by ID
  */
 public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSettings> moves) {
-	/** Both numbers multiply the normal value, so 1 changes nothing. */
-	public record MoveSettings(float damage, float cooldown) {
-		public static final MoveSettings DEFAULT = new MoveSettings(1, 1);
+	/** A move that is turned off can't be used, learned, crafted or found. Both numbers multiply the normal value, so 1 changes nothing. */
+	public record MoveSettings(boolean enabled, float damage, float cooldown) {
+		public static final MoveSettings DEFAULT = new MoveSettings(true, 1, 1);
 		static final StreamCodec<ByteBuf, MoveSettings> CODEC = StreamCodec.composite(
-			ByteBufCodecs.FLOAT, MoveSettings::damage, ByteBufCodecs.FLOAT, MoveSettings::cooldown, MoveSettings::new);
+			ByteBufCodecs.BOOL, MoveSettings::enabled, ByteBufCodecs.FLOAT, MoveSettings::damage, ByteBufCodecs.FLOAT, MoveSettings::cooldown, MoveSettings::new);
 	}
 
 	/** Settings that were read, and what was wrong with the ones that could not be used. */
@@ -110,8 +111,9 @@ public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSetti
 					continue;
 				}
 				JsonObject move = asObject(all.get(id), id, problems);
-				warnAboutUnknown(move, Set.of("damage", "cooldown"), id + ".", problems);
-				moves.put(id, new MoveSettings(readMultiplier(move, id, "damage", problems), readMultiplier(move, id, "cooldown", problems)));
+				warnAboutUnknown(move, Set.of("enabled", "damage", "cooldown"), id + ".", problems);
+				moves.put(id, new MoveSettings(readEnabled(move, id, problems),
+					readMultiplier(move, id, "damage", problems), readMultiplier(move, id, "cooldown", problems)));
 			}
 		}
 		return new Parsed(new ServerSettings(scrolls, moves), List.copyOf(problems));
@@ -148,6 +150,17 @@ public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSetti
 		}
 		problems.add("scrollsPerStar needs " + (Move.MAX_LEVEL - 1) + " whole numbers from 1 to " + MOST_SCROLLS);
 		return DEFAULT.scrollsPerStar;
+	}
+
+	private static boolean readEnabled(JsonObject move, String id, List<String> problems) {
+		if (!move.has("enabled")) {
+			return true;
+		}
+		if (move.get("enabled") instanceof JsonPrimitive value && value.isBoolean()) {
+			return value.getAsBoolean();
+		}
+		problems.add(id + ".enabled needs to be true or false");
+		return true;
 	}
 
 	private static float readMultiplier(JsonObject move, String id, String name, List<String> problems) {

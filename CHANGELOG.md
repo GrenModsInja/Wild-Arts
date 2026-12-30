@@ -5,6 +5,7 @@
 Servers and players need to update together.
 
 - Server owners can change the damage and cooldown of each move in `config/wildarts.json`.
+- They can also turn a move off, so nobody can use, learn, craft or find it. Players who already learned it keep their stars.
 
 ## 0.2.0 (beta 2)
 
