@@ -22,7 +22,7 @@ loom {
 	}
 }
 
-// Tests that open real Minecraft: ./gradlew runClientGameTest runClientGameTest2 runClientGameTest3 runClientGameTest4 runClientGameTest5 runClientGameTest6 runClientGameTest7
+// Tests that open real Minecraft: ./gradlew runClientGameTest runClientGameTest2 runClientGameTest3 runClientGameTest4 runClientGameTest5 runClientGameTest6 runClientGameTest7 runClientGameTest8
 fabricApi {
 	configureTests {
 		createSourceSet = true
@@ -32,7 +32,7 @@ fabricApi {
 	}
 }
 
-// Seven parts in separate game folders, so they can run at the same time.
+// Eight parts in separate game folders, so they can run at the same time.
 loom.runs {
 	clientGameTest {
 		property "wildarts.test", "WildArtsTest"
@@ -67,6 +67,12 @@ loom.runs {
 		inherit clientGameTest
 		property "wildarts.test", "EffectsTest"
 		runDir "build/run/clientGameTest7"
+	}
+	clientGameTest8 {
+		inherit clientGameTest
+		property "wildarts.test", "EffectsTest"
+		property "wildarts.part", "models"
+		runDir "build/run/clientGameTest8"
 	}
 
 	// Every move in a normal world, plus pictures for the mod page: ./gradlew runTestNormalWorld

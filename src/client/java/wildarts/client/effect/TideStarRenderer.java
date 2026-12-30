@@ -8,44 +8,41 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.state.ThrownItemRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.ItemSupplier;
+import wildarts.move.TideStar;
 
-/** A thrown item that spins as it flies. */
-public class SpinningItemRenderer<T extends Entity & ItemSupplier> extends ThrownItemRenderer<T> {
+/** The item from Tide Shuriken, spinning flat like a real thrown star. */
+public class TideStarRenderer extends ThrownItemRenderer<TideStar> {
+	private static final float SIZE = 1.4F;
+	private static final float THICKNESS = 1.4F;
 	private static final float DEGREES_PER_TICK = 47;
+	/** Not completely flat, or the player who threw it would only see a thin line. */
+	private static final float TILT = -125;
 	/** Items on the ground are drawn this much too high, and it should spin around its middle. */
 	private static final float MIDDLE = 0.125F;
 
-	private static final class SpinState extends ThrownItemRenderState {
-		private float degrees;
-	}
-
-	private final float size;
-
-	public SpinningItemRenderer(EntityRendererProvider.Context context, float size) {
-		super(context, size, true);
-		this.size = size;
+	public TideStarRenderer(EntityRendererProvider.Context context) {
+		super(context, SIZE, true);
 	}
 
 	@Override
 	public ThrownItemRenderState createRenderState() {
-		return new SpinState();
+		return new FlyingState();
 	}
 
 	@Override
-	public void extractRenderState(T entity, ThrownItemRenderState state, float partialTicks) {
-		super.extractRenderState(entity, state, partialTicks);
-		((SpinState) state).degrees = (entity.tickCount + partialTicks) * DEGREES_PER_TICK;
+	public void extractRenderState(TideStar star, ThrownItemRenderState state, float partialTicks) {
+		super.extractRenderState(star, state, partialTicks);
+		((FlyingState) state).read(star, partialTicks);
 	}
 
 	@Override
 	public void submit(ThrownItemRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		FlyingState flying = (FlyingState) state;
 		pose.pushPose();
-		pose.scale(size, size, size);
-		pose.rotate(camera.orientation);
-		pose.translate(0, MIDDLE, 0);
-		pose.rotateDegrees(Axis.ZP, ((SpinState) state).degrees);
+		flying.aim(pose);
+		pose.rotateDegrees(Axis.XP, TILT);
+		pose.rotateDegrees(Axis.ZP, flying.turned(DEGREES_PER_TICK));
+		pose.scale(SIZE, SIZE, SIZE * THICKNESS);
 		pose.translate(0, -MIDDLE, 0);
 		state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		pose.popPose();

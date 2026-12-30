@@ -2,7 +2,9 @@ package wildarts.client;
 
 import wildarts.MoveNetworking.Callout;
 import wildarts.client.effect.MoveEffects;
-import wildarts.client.effect.SpinningItemRenderer;
+import wildarts.client.effect.CinderRenderer;
+import wildarts.client.effect.RimeShardRenderer;
+import wildarts.client.effect.TideStarRenderer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import wildarts.StarCosts;
 import wildarts.MoveNetworking.SyncStarCosts;
@@ -29,7 +31,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
 /** Keys, HUD and rendering: the parts only a player's game needs. */
 public class WildArtsClient implements ClientModInitializer {
@@ -102,10 +103,10 @@ public class WildArtsClient implements ClientModInitializer {
 
 	private static void registerRenderers() {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
-			ModContent.TIDE_STAR, context -> new SpinningItemRenderer<>(context, 1.5F));
+			ModContent.TIDE_STAR, TideStarRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
-			ModContent.CINDER, context -> new ThrownItemRenderer<>(context, 1.2F, true));
+			ModContent.CINDER, CinderRenderer::new);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
-			ModContent.RIME_SHARD, context -> new ThrownItemRenderer<>(context, 1.5F, true));
+			ModContent.RIME_SHARD, RimeShardRenderer::new);
 	}
 }

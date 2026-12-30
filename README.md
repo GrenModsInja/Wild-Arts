@@ -115,7 +115,7 @@ Needs Java 25.
 
 - `./gradlew build` makes the mod in `build/libs`.
 - `./gradlew runClient` opens Minecraft with the mod.
-- `./gradlew runClientGameTest runClientGameTest2 runClientGameTest3 runClientGameTest4 runClientGameTest5 runClientGameTest6 runClientGameTest7` plays through the mod in real Minecraft and checks it.
+- `./gradlew runClientGameTest runClientGameTest2 runClientGameTest3 runClientGameTest4 runClientGameTest5 runClientGameTest6 runClientGameTest7 runClientGameTest8` plays through the mod in real Minecraft and checks it.
   The seven parts open side by side to save time.
 - `./gradlew runTestNormalWorld` tries every move in a normal world and puts pictures in `build/pictures`.
 - `./gradlew runTestServer runTestAlice runTestBob` tests two players on a local server.

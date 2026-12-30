@@ -9,9 +9,13 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import wildarts.PlayerData;
 import wildarts.PlayerMoves;
 import wildarts.client.ClientSettings;
@@ -31,6 +35,12 @@ public class EffectsTest extends MoveTest {
 			prepare(world);
 			command("weather clear");
 			command("gamerule minecraft:send_command_feedback false");
+			if ("models".equals(System.getProperty("wildarts.part"))) {
+				model(Moves.TIDE_SHURIKEN, "tide_star");
+				model(Moves.CINDER_BURST, "cinder");
+				model(Moves.RIME_SHARD, "rime_shard");
+				return;
+			}
 			// Two halves that run side by side, to save time.
 			boolean full = "full".equals(System.getProperty("wildarts.part"));
 			for (Effects effects : full ? List.of(Effects.FULL) : List.of(Effects.REDUCED, Effects.MINIMAL)) {
@@ -98,6 +108,39 @@ public class EffectsTest extends MoveTest {
 		context.waitTicks(25);
 		check(shapes() == 0, move.id() + " left something behind");
 		clear();
+	}
+
+	/** Stops time while a shot is in the air, to look at it from behind and from the side. */
+	private void model(Move move, String shot) {
+		equip(move);
+		press(InputConstants.KEY_V);
+		context.waitTicks(2);
+		command("tick freeze");
+		context.waitTicks(10);
+		command("gamemode spectator @p");
+		look(shot, new Vec3(0, 0, -1.8), 0, 0, "behind");
+		look(shot, new Vec3(1.8, 0, 0), 90, 0, "side");
+		look(shot, new Vec3(1.2, 0.9, -1.2), 45, 28, "above");
+		command("gamemode survival @p");
+		command("tick unfreeze");
+		context.waitTicks(65);
+		command("tp @p ~ ~ ~ 0 0");
+		context.waitTicks(3);
+	}
+
+	private void look(String shot, Vec3 offset, int turn, int down, String name) {
+		Vec3 at = context.computeOnClient(minecraft -> {
+			for (Entity entity : minecraft.level.entitiesForRendering()) {
+				if (EntityType.getKey(entity.getType()).equals(Identifier.fromNamespaceAndPath("wildarts", shot))) {
+					return entity.position().add(offset);
+				}
+			}
+			return null;
+		});
+		check(at != null, "No " + shot + " in the air");
+		command("tp @p " + at.x + " " + (at.y - 1.5) + " " + at.z + " " + turn + " " + down);
+		context.waitTicks(4);
+		context.takeScreenshot("model_" + shot + "_" + name);
 	}
 
 	private void ice(Effects effects) {
