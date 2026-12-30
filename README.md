@@ -98,6 +98,7 @@ move menu shows each player the server's numbers.
 ```json
 {
   "scrollsPerStar": [2, 4, 8, 16],
+  "scrollDropRate": 1.0,
   "moves": {
     "tide_shuriken": { "enabled": true, "damage": 1.0, "cooldown": 1.0 }
   }
@@ -107,6 +108,7 @@ move menu shows each player the server's numbers.
 | Setting | What it does |
 |---|---|
 | `scrollsPerStar` | The extra scrolls for stars 2, 3, 4 and 5. The game remembers how many scrolls each player used, so changing this can give or take away stars |
+| `scrollDropRate` | Multiplies the chance to find scrolls in chests and from mobs, from 0 to 100. 0.5 is half as often, 2 is twice as often, and 0 means scrolls can only be crafted |
 | `enabled` | `false` turns a move off: nobody can use, learn, craft or find it. Players who already learned it keep it and its stars for when it is turned on again |
 | `damage` | Multiplies the damage of a move, from 0.1 to 100. 1 is normal, 0.5 is half and 2 is double. For `gale_dash` it changes the Wildfire combo |
 | `cooldown` | Multiplies the time before a move can be used again, from 0.1 to 100 |
@@ -116,6 +118,7 @@ The file lists all six moves. Anything missing or wrong uses its normal value, a
 ## Finding scrolls
 
 Mobs drop the move that is most like how they fight, and only when a player kills them. Each level of Looting adds 1%.
+Server owners can change how often scrolls are found. See [Server settings](#server-settings).
 
 | Scroll | Chests | Mobs |
 |---|---|---|

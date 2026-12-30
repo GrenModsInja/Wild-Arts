@@ -18,10 +18,10 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWit
 
 /** Where scrolls are found. Mobs drop the move that is most like how they fight. */
 public final class ScrollLoot {
-	/** Extra chance per level of the Looting enchantment. */
+	/** Extra chance per level of the Looting enchantment, before the server's drop rate. */
 	private static final float LOOTING_BONUS = 0.01F;
 
-	/** A chance of 0.25 means one in four. */
+	/** A chance of 0.25 means one in four, before the server's drop rate. */
 	public record Source(ResourceKey<LootTable> table, Move move, float chance, boolean fromMob) {
 	}
 
@@ -80,14 +80,16 @@ public final class ScrollLoot {
 				if (!source.table().equals(key) || !source.move().enabled()) {
 					continue;
 				}
+				float rate = ServerSettings.current().scrollDropRate();
+				float chance = Math.min(1, source.chance() * rate);
 				LootPool.Builder pool = LootPool.lootPool().add(LootItem.lootTableItem(ModContent.scroll(source.move())));
 				if (source.fromMob()) {
 					// Only for player kills, so automatic mob farms do not hand out scrolls.
 					pool.when(LootItemKilledByPlayerCondition.killedByPlayer());
 					pool.when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(
-						registries.lookupOrThrow(Registries.ENCHANTMENT), source.chance(), LOOTING_BONUS));
+						registries.lookupOrThrow(Registries.ENCHANTMENT), chance, LOOTING_BONUS * rate));
 				} else {
-					pool.when(LootItemRandomChanceCondition.randomChance(source.chance()));
+					pool.when(LootItemRandomChanceCondition.randomChance(chance));
 				}
 				table.withPool(pool);
 			}
