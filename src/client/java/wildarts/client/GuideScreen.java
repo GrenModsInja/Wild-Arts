@@ -84,7 +84,7 @@ public class GuideScreen extends Screen {
 	}
 
 	private void drawMatchups(GuiGraphicsExtractor graphics) {
-		List<Move> moves = Moves.all().stream().filter(move -> move.damage(1) > 0).toList();
+		List<Move> moves = Moves.all().stream().filter(Move::hurts).toList();
 		int row = Math.min(40, (height - TOP - BOTTOM) / moves.size());
 		for (int i = 0; i < moves.size(); i++) {
 			Move move = moves.get(i);

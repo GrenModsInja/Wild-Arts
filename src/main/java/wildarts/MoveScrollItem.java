@@ -69,7 +69,7 @@ public class MoveScrollItem extends Item {
 				move.displayName(), Move.stars(now), move.bonus(now)));
 		} else {
 			player.sendOverlayMessage(Component.translatable("message.wildarts.progress",
-				move.displayName(), updated.progress(move.id()), StarCosts.toLevelUp(now)));
+				move.displayName(), updated.progress(move.id()), ServerSettings.toLevelUp(now)));
 		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(),
 			now > before ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.2F);
@@ -86,7 +86,7 @@ public class MoveScrollItem extends Item {
 		if (move.chance() > 0) {
 			lines.accept(move.chanceText().copy().withColor(0xFFE066));
 		}
-		if (move.damage(1) > 0) {
+		if (move.hurts()) {
 			lines.accept(Component.translatable("tooltip.wildarts.strong", move.goodAgainst()).withColor(Matchup.STRONG.color()));
 			lines.accept(Component.translatable("tooltip.wildarts.resisted", move.badAgainst()).withColor(Matchup.RESISTED.color()));
 		}
@@ -96,7 +96,7 @@ public class MoveScrollItem extends Item {
 					combo.second().displayName(), combo.displayName()).withColor(combo.color()));
 			}
 		}
-		lines.accept(Component.translatable("tooltip.wildarts.cooldown", move.cooldownTicks(1) / 20)
+		lines.accept(Component.translatable("tooltip.wildarts.cooldown", Move.number(move.cooldownTicks(1) / 20F))
 			.withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

@@ -17,7 +17,7 @@ public class QuakeStompMove extends Move {
 	}
 
 	@Override
-	public float damage(int moveLevel) {
+	protected float normalDamage(int moveLevel) {
 		return moveLevel >= 3 ? 7 : 6;
 	}
 

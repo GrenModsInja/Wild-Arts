@@ -38,11 +38,7 @@ Use more scrolls of a move you know to give it stars, up to five. Mastering a mo
 At five stars, Tide Shuriken throws five stars, Gale Dash goes much farther, Quake Stomp reaches 6.5 blocks instead of 4.5,
 Cinder Burst fires five shots, Rime Shard slows a bigger area for longer, and Arc Bolt jumps to four more targets.
 
-### Changing the costs
-
-Edit `scrollsPerStar` in `config/wildarts.json`, then restart the game or server. The four numbers are the extra scrolls for
-stars 2, 3, 4 and 5. On a server, the server's file is used for everyone. The game remembers how many scrolls each player used,
-so changing the costs can give or take away stars.
+Server owners can change the costs. See [Server settings](#server-settings).
 
 ## Combos
 
@@ -94,6 +90,28 @@ The Effects button in the move menu (K) has two settings. They only change what 
 The cracks from Quake Stomp are only for show and never damage blocks. The settings are kept in `config/wildarts-client.json`.
 The sounds mix Minecraft's own sounds, and a resource pack can replace them in `sounds.json`.
 
+## Server settings
+
+Edit `config/wildarts.json`, then restart the game or server. On a server, the server's file is used for everyone, and the
+move menu shows each player the server's numbers.
+
+```json
+{
+  "scrollsPerStar": [2, 4, 8, 16],
+  "moves": {
+    "tide_shuriken": { "damage": 1.0, "cooldown": 1.0 }
+  }
+}
+```
+
+| Setting | What it does |
+|---|---|
+| `scrollsPerStar` | The extra scrolls for stars 2, 3, 4 and 5. The game remembers how many scrolls each player used, so changing this can give or take away stars |
+| `damage` | Multiplies the damage of a move, from 0.1 to 100. 1 is normal, 0.5 is half and 2 is double. For `gale_dash` it changes the Wildfire combo |
+| `cooldown` | Multiplies the time before a move can be used again, from 0.1 to 100 |
+
+The file lists all six moves. Anything missing or wrong uses its normal value, and the log says what was wrong.
+
 ## Finding scrolls
 
 Mobs drop the move that is most like how they fight, and only when a player kills them. Each level of Looting adds 1%.
@@ -116,13 +134,14 @@ Needs Java 25.
 - `./gradlew build` makes the mod in `build/libs`.
 - `./gradlew runClient` opens Minecraft with the mod.
 - `./gradlew runClientGameTest runClientGameTest2 runClientGameTest3 runClientGameTest4 runClientGameTest5 runClientGameTest6 runClientGameTest7 runClientGameTest8` plays through the mod in real Minecraft and checks it.
-  The seven parts open side by side to save time.
+  The eight parts open side by side to save time.
 - `./gradlew runTestNormalWorld` tries every move in a normal world and puts pictures in `build/pictures`.
 - `./gradlew runTestServer runTestAlice runTestBob` tests two players on a local server.
 - `./gradlew runTestComboServer runTestComboAlice runTestComboBob` and `./gradlew runTestFreezeServer runTestFreezeAlice runTestFreezeBob` test combos between players.
   Each needs `eula.txt`, `server.properties`, `ops.json` and `whitelist.json` in its server folder
   (`testServer` on port 25599, `testComboServer` on 25600 and `testFreezeServer` on 25601, all in `build/run`),
-  and `config/wildarts.json` there with `scrollsPerStar` set to `[1, 1, 1, 1]`.
+  and `config/wildarts.json` there with `scrollsPerStar` set to `[1, 1, 1, 1]`. For `testServer`, also set the `damage` of
+  `quake_stomp` to 0.5 and its `cooldown` to 2.
 
 ## Adding a move
 

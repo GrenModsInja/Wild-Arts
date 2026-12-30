@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+Servers and players need to update together.
+
+- Server owners can change the damage and cooldown of each move in `config/wildarts.json`.
+
 ## 0.2.0 (beta 2)
 
 Servers and players need to update together.

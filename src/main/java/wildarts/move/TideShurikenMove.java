@@ -19,7 +19,7 @@ public class TideShurikenMove extends Move {
 	}
 
 	@Override
-	public float damage(int moveLevel) {
+	protected float normalDamage(int moveLevel) {
 		return moveLevel >= 3 ? 3.5F : 3;
 	}
 

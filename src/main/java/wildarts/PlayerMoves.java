@@ -69,8 +69,8 @@ public record PlayerMoves(List<String> learned, List<String> slots, Map<String, 
 		}
 		int level = 1;
 		int left = extraScrolls.getOrDefault(move, 0);
-		while (level < Move.MAX_LEVEL && left >= StarCosts.toLevelUp(level)) {
-			left -= StarCosts.toLevelUp(level);
+		while (level < Move.MAX_LEVEL && left >= ServerSettings.toLevelUp(level)) {
+			left -= ServerSettings.toLevelUp(level);
 			level++;
 		}
 		return level;
@@ -80,7 +80,7 @@ public record PlayerMoves(List<String> learned, List<String> slots, Map<String, 
 	public int progress(String move) {
 		int left = extraScrolls.getOrDefault(move, 0);
 		for (int level = 1; level < level(move); level++) {
-			left -= StarCosts.toLevelUp(level);
+			left -= ServerSettings.toLevelUp(level);
 		}
 		return left;
 	}

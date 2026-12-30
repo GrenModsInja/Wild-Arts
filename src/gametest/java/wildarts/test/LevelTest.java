@@ -1,14 +1,17 @@
 package wildarts.test;
 
-import com.google.gson.JsonParseException;
-import wildarts.StarCosts;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
@@ -21,6 +24,9 @@ import net.minecraft.world.phys.AABB;
 import wildarts.ModContent;
 import wildarts.PlayerData;
 import wildarts.PlayerMoves;
+import wildarts.ServerSettings;
+import wildarts.ServerSettings.MoveSettings;
+import wildarts.ServerSettings.Parsed;
 import wildarts.move.Move;
 import wildarts.move.Moves;
 import wildarts.move.TideStar;
@@ -30,7 +36,8 @@ public class LevelTest extends MoveTest {
 	@Override
 	protected void play() {
 		oldSavesStillLoad();
-		configIsChecked();
+		settingsAreChecked();
+		settingsFileIsKept();
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			prepare(world);
 			crafting();
@@ -42,6 +49,7 @@ public class LevelTest extends MoveTest {
 			rimeReachesFarther();
 			arcJumpsToFour();
 			galeGoesFarther();
+			settingsChangeMoves();
 		}
 	}
 
@@ -55,19 +63,104 @@ public class LevelTest extends MoveTest {
 		check(loaded.equals(extra), "Stars are lost when saving");
 	}
 
-	private void configIsChecked() {
-		check(StarCosts.current().equals(List.of(2, 4, 8, 16)), "Wrong normal costs: " + StarCosts.current());
-		check(StarCosts.parse("{\"scrollsPerStar\": [1, 2, 3, 4]}").equals(List.of(1, 2, 3, 4)), "Good settings were not read");
-		for (String bad : List.of("", "{\"scrollsPerStar\": [1, 2]}", "{\"scrollsPerStar\": [0, 1, 2, 3]}",
-			"{\"scrollsPerStar\": null}", "{\"scrollsPerStar\": [\"many\", 1, 2, 3]}", "{\"scrollsPerStar\": [1, 2, 3, null]}")) {
-			boolean refused = false;
-			try {
-				StarCosts.parse(bad);
-			} catch (IllegalArgumentException | JsonParseException expected) {
-				refused = true;
-			}
-			check(refused, "Broken settings were accepted: " + bad);
+	private void settingsAreChecked() {
+		check(ServerSettings.current().scrollsPerStar().equals(List.of(2, 4, 8, 16)), "Wrong normal costs: " + ServerSettings.current());
+		Parsed good = ServerSettings.parse(
+			"{\"scrollsPerStar\": [1, 2, 3, 4], \"moves\": {\"arc_bolt\": {\"damage\": 0.5, \"cooldown\": 2}, \"gale_dash\": {\"damage\": 3}}}");
+		check(good.problems().isEmpty(), "Good settings had problems: " + good.problems());
+		check(good.settings().equals(new ServerSettings(List.of(1, 2, 3, 4),
+			Map.of("arc_bolt", new MoveSettings(0.5F, 2), "gale_dash", new MoveSettings(3, 1)))), "Good settings were read as " + good.settings());
+		Parsed old = ServerSettings.parse("{\"scrollsPerStar\": [1, 1, 1, 1]}");
+		check(old.problems().isEmpty() && old.settings().scrollsPerStar().equals(List.of(1, 1, 1, 1)), "A beta 2 file was read as " + old);
+
+		for (String bad : List.of("", "{ oops", "[]", "{\"scrollsPerStar\": [1, 2]}", "{\"scrollsPerStar\": [0, 1, 2, 3]}",
+			"{\"scrollsPerStar\": null}", "{\"scrollsPerStar\": [\"many\", 1, 2, 3]}", "{\"scrollsPerStar\": [1, 2, 3, null]}",
+			"{\"scrollsPerStar\": [1, 2, 3, 4.5]}", "{\"moves\": 3}", "{\"moves\": {\"arc_bolt\": 2}}", "{\"moves\": {\"arc_blot\": {}}}",
+			"{\"moves\": {\"arc_bolt\": {\"damage\": 0}}}", "{\"moves\": {\"arc_bolt\": {\"damage\": -1}}}",
+			"{\"moves\": {\"arc_bolt\": {\"cooldown\": \"2\"}}}", "{\"moves\": {\"arc_bolt\": {\"cooldown\": 1000}}}",
+			"{\"moves\": {\"arc_bolt\": {\"damge\": 2}}}")) {
+			Parsed parsed = ServerSettings.parse(bad);
+			check(parsed.problems().size() == 1, "Broken settings gave " + parsed.problems() + ": " + bad);
+			check(parsed.settings().scrollsPerStar().equals(ServerSettings.DEFAULT.scrollsPerStar())
+				&& parsed.settings().moves().values().stream().allMatch(MoveSettings.DEFAULT::equals), "Broken settings were used: " + bad);
 		}
+		Parsed half = ServerSettings.parse("{\"scrollsPerStar\": [1], \"moves\": {\"arc_bolt\": {\"damage\": 2, \"cooldown\": -1}}}");
+		check(half.settings().moves().get("arc_bolt").equals(new MoveSettings(2, 1)), "One mistake undid the other settings: " + half);
+	}
+
+	/** An older file gets the new settings, a complete one keeps its layout, and a broken one is left for its owner to fix. */
+	private void settingsFileIsKept() {
+		String added = settingsFileAfterLoading("{\"scrollsPerStar\": [1, 2, 3, 4]}");
+		Parsed parsed = ServerSettings.parse(added);
+		check(parsed.problems().isEmpty() && parsed.settings().scrollsPerStar().equals(List.of(1, 2, 3, 4))
+			&& parsed.settings().moves().size() == Moves.all().size(), "An older file became " + added);
+		String complete = added.replaceAll("\\s+", " ").replaceFirst("1\\.0", "0.3");
+		check(settingsFileAfterLoading(complete).equals(complete), "A complete file was changed");
+		String broken = "{\"scrollsPerStar\": [1, 2]}";
+		check(settingsFileAfterLoading(broken).equals(broken), "A file with a mistake was changed");
+		settingsFileAfterLoading("{}");
+		check(ServerSettings.current().scrollsPerStar().equals(ServerSettings.DEFAULT.scrollsPerStar()), "The normal settings did not come back");
+	}
+
+	private String settingsFileAfterLoading(String text) {
+		Path path = FabricLoader.getInstance().getConfigDir().resolve("wildarts.json");
+		return context.computeOnClient(minecraft -> {
+			try {
+				Files.writeString(path, text);
+				ServerSettings.load();
+				return Files.readString(path);
+			} catch (IOException problem) {
+				throw new AssertionError(problem);
+			}
+		});
+	}
+
+	/** Half the damage and twice the cooldown, in a fight and in the menu. */
+	private void settingsChangeMoves() {
+		for (Move move : List.of(Moves.QUAKE_STOMP, Moves.RIME_SHARD, Moves.ARC_BOLT)) {
+			ServerSettings.reset();
+			float normal = damageAt(move, 1);
+			int normalCooldown = move.cooldownTicks(1);
+			ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), Map.of(move.id(), new MoveSettings(0.5F, 2))));
+			float changed = damageAt(move, 1);
+			check(Math.abs(changed - normal / 2) < 0.1F, move.id() + " did " + changed + " instead of half of " + normal);
+			check(move.cooldownTicks(1) == normalCooldown * 2, move.id() + " has a cooldown of " + move.cooldownTicks(1));
+			equip(move, 1);
+			press(InputConstants.KEY_V);
+			context.waitTicks(3);
+			int left = server(player -> PlayerData.cooldownLeft(player, move));
+			check(left > normalCooldown, move.id() + " used its normal cooldown: " + left);
+		}
+		press(InputConstants.KEY_K);
+		context.waitTicks(10);
+		// The first card, to see its numbers.
+		context.getInput().setCursorPos(107, 150);
+		context.waitTicks(5);
+		context.takeScreenshot("settings_in_menu");
+		press(InputConstants.KEY_ESCAPE);
+		context.waitTicks(3);
+		ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), Map.of("arc_bolt", new MoveSettings(-1, 1))));
+		check(ServerSettings.move("arc_bolt").damage() == 0.5F, "Impossible settings from a server were used");
+		ServerSettings.reset();
+		wildfireUsesTheDashSetting();
+	}
+
+	/** Gale Dash only hurts burning targets, normally for 4. */
+	private void wildfireUsesTheDashSetting() {
+		ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), Map.of("gale_dash", new MoveSettings(5, 1))));
+		equip(Moves.GALE_DASH, 1);
+		summon("iron_golem", "~", "~4");
+		server(player -> {
+			player.level().getEntitiesOfClass(LivingEntity.class, new AABB(player.blockPosition()).inflate(30),
+				entity -> entity.entityTags().contains("target")).forEach(target -> target.igniteForSeconds(10));
+			return null;
+		});
+		press(InputConstants.KEY_V);
+		context.waitTicks(5);
+		float lost = 100 - targetHealth();
+		check(lost >= 20 && lost <= 22, "Wildfire did " + lost + " instead of 20");
+		clear();
+		ServerSettings.reset();
 	}
 
 	private void crafting() {
