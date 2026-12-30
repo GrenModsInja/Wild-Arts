@@ -29,9 +29,10 @@ import wildarts.move.Moves;
  * A server's settings win: they are sent to each player who joins, and used until that player leaves.
  *
  * @param scrollsPerStar how many extra scrolls each star takes
+ * @param scrollDropRate multiplies the chance to find a scroll in chests and from mobs, so 1 changes nothing and 0 means never
  * @param moves the settings of each move, by ID
  */
-public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSettings> moves) {
+public record ServerSettings(List<Integer> scrollsPerStar, float scrollDropRate, Map<String, MoveSettings> moves) {
 	/** A move that is turned off can't be used, learned, crafted or found. Both numbers multiply the normal value, so 1 changes nothing. */
 	public record MoveSettings(boolean enabled, float damage, float cooldown) {
 		public static final MoveSettings DEFAULT = new MoveSettings(true, 1, 1);
@@ -43,9 +44,10 @@ public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSetti
 	public record Parsed(ServerSettings settings, List<String> problems) {
 	}
 
-	public static final ServerSettings DEFAULT = new ServerSettings(List.of(2, 4, 8, 16), Map.of());
+	public static final ServerSettings DEFAULT = new ServerSettings(List.of(2, 4, 8, 16), 1, Map.of());
 	public static final StreamCodec<ByteBuf, ServerSettings> CODEC = StreamCodec.composite(
 		ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(16)), ServerSettings::scrollsPerStar,
+		ByteBufCodecs.FLOAT, ServerSettings::scrollDropRate,
 		ByteBufCodecs.map(HashMap::new, ByteBufCodecs.stringUtf8(64), MoveSettings.CODEC), ServerSettings::moves, ServerSettings::new);
 
 	private static final int MOST_SCROLLS = 10_000;
@@ -96,12 +98,13 @@ public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSetti
 		} catch (JsonParseException broken) {
 			problems.add("the file is not valid JSON: " + broken.getMessage());
 		}
-		warnAboutUnknown(file, Set.of("scrollsPerStar", "moves"), "", problems);
+		warnAboutUnknown(file, Set.of("scrollsPerStar", "scrollDropRate", "moves"), "", problems);
 
 		List<Integer> scrolls = DEFAULT.scrollsPerStar;
 		if (file.has("scrollsPerStar")) {
 			scrolls = readScrolls(file.get("scrollsPerStar"), problems);
 		}
+		float dropRate = readMultiplier(file, "", "scrollDropRate", 0, problems);
 		Map<String, MoveSettings> moves = new HashMap<>();
 		if (file.has("moves")) {
 			JsonObject all = asObject(file.get("moves"), "moves", problems);
@@ -113,10 +116,10 @@ public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSetti
 				JsonObject move = asObject(all.get(id), id, problems);
 				warnAboutUnknown(move, Set.of("enabled", "damage", "cooldown"), id + ".", problems);
 				moves.put(id, new MoveSettings(readEnabled(move, id, problems),
-					readMultiplier(move, id, "damage", problems), readMultiplier(move, id, "cooldown", problems)));
+					readMultiplier(move, id + ".", "damage", LOWEST, problems), readMultiplier(move, id + ".", "cooldown", LOWEST, problems)));
 			}
 		}
-		return new Parsed(new ServerSettings(scrolls, moves), List.copyOf(problems));
+		return new Parsed(new ServerSettings(scrolls, dropRate, moves), List.copyOf(problems));
 	}
 
 	private static JsonObject asObject(JsonElement json, String name, List<String> problems) {
@@ -163,15 +166,15 @@ public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSetti
 		return true;
 	}
 
-	private static float readMultiplier(JsonObject move, String id, String name, List<String> problems) {
-		if (!move.has(name)) {
+	private static float readMultiplier(JsonObject json, String where, String name, float lowest, List<String> problems) {
+		if (!json.has(name)) {
 			return 1;
 		}
-		float number = (float) number(move.get(name));
-		if (validMultiplier(number)) {
+		float number = (float) number(json.get(name));
+		if (validMultiplier(number, lowest)) {
 			return number;
 		}
-		problems.add(id + "." + name + " needs to be a number from " + LOWEST + " to " + (int) HIGHEST);
+		problems.add(where + name + " needs to be a number from " + (lowest == 0 ? "0" : lowest) + " to " + (int) HIGHEST);
 		return 1;
 	}
 
@@ -184,13 +187,13 @@ public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSetti
 		return scrolls.size() == Move.MAX_LEVEL - 1 && scrolls.stream().allMatch(cost -> cost >= 1 && cost <= MOST_SCROLLS);
 	}
 
-	private static boolean validMultiplier(float number) {
-		return number >= LOWEST && number <= HIGHEST;
+	private static boolean validMultiplier(float number, float lowest) {
+		return number >= lowest && number <= HIGHEST;
 	}
 
 	private boolean valid() {
-		return validScrolls(scrollsPerStar) && moves.values().stream()
-			.allMatch(move -> validMultiplier(move.damage) && validMultiplier(move.cooldown));
+		return validScrolls(scrollsPerStar) && validMultiplier(scrollDropRate, 0) && moves.values().stream()
+			.allMatch(move -> validMultiplier(move.damage, LOWEST) && validMultiplier(move.cooldown, LOWEST));
 	}
 
 	/** Every setting, including the ones that were not in the file. */
@@ -201,6 +204,7 @@ public record ServerSettings(List<Integer> scrollsPerStar, Map<String, MoveSetti
 		}
 		JsonObject file = new JsonObject();
 		file.add("scrollsPerStar", GSON.toJsonTree(scrollsPerStar));
+		file.addProperty("scrollDropRate", scrollDropRate);
 		file.add("moves", all);
 		return file;
 	}

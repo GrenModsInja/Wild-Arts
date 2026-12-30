@@ -34,11 +34,12 @@ public class LootAndElementsTest extends MoveTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			prepare(world);
 			recipesLoad();
-			scrollsDropAtTheRightRate();
+			scrollsDropAtTheRightRate(1, 0);
 			cinderBurstBurnsButNotBlazes();
 			rimeShardSlowsAGroup();
 			arcBoltJumps();
 			turnedOffMovesCantBeFound();
+			dropRateChangesLoot();
 		}
 	}
 
@@ -126,24 +127,41 @@ public class LootAndElementsTest extends MoveTest {
 	}
 
 	/** Rolls the game's real loot many times, as if a player opened the chest or killed the mob. */
-	private void scrollsDropAtTheRightRate() {
+	private void scrollsDropAtTheRightRate(float dropRate, int looting) {
 		int rolls = 4000;
 		for (ScrollLoot.Source source : ScrollLoot.SOURCES) {
 			String name = source.table().identifier().getPath();
 			double rate = countScrolls(source, true, rolls) / (double) rolls;
+			double chance = Math.min(1, (source.chance() + (source.fromMob() ? looting * 0.01 : 0)) * dropRate);
 			// Five standard deviations, so a correct rate practically never fails.
-			double allowed = 5 * Math.sqrt(source.chance() * (1 - source.chance()) / rolls);
-			System.out.printf("LOOT %-36s %-14s want %.2f got %.3f%n", name, source.move().id(), source.chance(), rate);
-			check(Math.abs(rate - source.chance()) <= allowed, name + " dropped scrolls at " + rate);
+			double allowed = 5 * Math.sqrt(chance * (1 - chance) / rolls);
+			System.out.printf("LOOT %-36s %-14s want %.2f got %.3f%n", name, source.move().id(), chance, rate);
+			check(Math.abs(rate - chance) <= allowed, name + " dropped scrolls at " + rate);
 			if (source.fromMob()) {
 				check(countScrolls(source, false, rolls) == 0, name + " dropped a scroll without a player kill");
 			}
 		}
 	}
 
+	/** None at all, twice as many, and as many as possible, with and without Looting. */
+	private void dropRateChangesLoot() {
+		for (float dropRate : List.of(0F, 2F, 100F)) {
+			ServerSettings.useFromServer(new ServerSettings(ServerSettings.DEFAULT.scrollsPerStar(), dropRate, Map.of()));
+			command("reload");
+			context.waitTicks(100);
+			scrollsDropAtTheRightRate(dropRate, 0);
+			command("item replace entity @p weapon.mainhand with minecraft:diamond_sword[minecraft:enchantments={\"minecraft:looting\":3}]");
+			context.waitTicks(5);
+			scrollsDropAtTheRightRate(dropRate, 3);
+			command("item replace entity @p weapon.mainhand with minecraft:air");
+			context.waitTicks(5);
+		}
+		ServerSettings.reset();
+	}
+
 	/** No recipe, no recipe to unlock, nothing in chests or from mobs, and nothing in the creative tab. */
 	private void turnedOffMovesCantBeFound() {
-		ServerSettings.useFromServer(new ServerSettings(ServerSettings.DEFAULT.scrollsPerStar(),
+		ServerSettings.useFromServer(new ServerSettings(ServerSettings.DEFAULT.scrollsPerStar(), 1,
 			Map.of("rime_shard", new MoveSettings(false, 1, 1))));
 		checkOnlyFindable(false);
 		ServerSettings.reset();
@@ -182,6 +200,7 @@ public class LootAndElementsTest extends MoveTest {
 				builder.withParameter(LootContextParams.DAMAGE_SOURCE, player.level().damageSources().generic());
 				if (byPlayer) {
 					builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player);
+					builder.withParameter(LootContextParams.ATTACKING_ENTITY, player);
 				}
 			}
 			LootParams params = builder.create(source.fromMob() ? LootContextParamSets.ENTITY : LootContextParamSets.CHEST);

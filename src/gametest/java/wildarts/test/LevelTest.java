@@ -3,6 +3,8 @@ package wildarts.test;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -66,12 +68,18 @@ public class LevelTest extends MoveTest {
 	private void settingsAreChecked() {
 		check(ServerSettings.current().scrollsPerStar().equals(List.of(2, 4, 8, 16)), "Wrong normal costs: " + ServerSettings.current());
 		Parsed good = ServerSettings.parse(
-			"{\"scrollsPerStar\": [1, 2, 3, 4], \"moves\": {\"arc_bolt\": {\"damage\": 0.5, \"cooldown\": 2}, \"gale_dash\": {\"enabled\": false, \"damage\": 3}}}");
+			"{\"scrollsPerStar\": [1, 2, 3, 4], \"scrollDropRate\": 2.5, \"moves\": {\"arc_bolt\": {\"damage\": 0.5, \"cooldown\": 2}, \"gale_dash\": {\"enabled\": false, \"damage\": 3}}}");
 		check(good.problems().isEmpty(), "Good settings had problems: " + good.problems());
-		check(good.settings().equals(new ServerSettings(List.of(1, 2, 3, 4),
+		check(good.settings().equals(new ServerSettings(List.of(1, 2, 3, 4), 2.5F,
 			Map.of("arc_bolt", new MoveSettings(true, 0.5F, 2), "gale_dash", new MoveSettings(false, 3, 1)))), "Good settings were read as " + good.settings());
+		ByteBuf sent = Unpooled.buffer();
+		ServerSettings.CODEC.encode(sent, good.settings());
+		check(ServerSettings.CODEC.decode(sent).equals(good.settings()), "Settings change on the way to a player");
+		Parsed none = ServerSettings.parse("{\"scrollDropRate\": 0}");
+		check(none.problems().isEmpty() && none.settings().scrollDropRate() == 0, "Scroll drops can't be turned off: " + none);
 		Parsed old = ServerSettings.parse("{\"scrollsPerStar\": [1, 1, 1, 1]}");
-		check(old.problems().isEmpty() && old.settings().scrollsPerStar().equals(List.of(1, 1, 1, 1)), "A beta 2 file was read as " + old);
+		check(old.problems().isEmpty() && old.settings().scrollsPerStar().equals(List.of(1, 1, 1, 1))
+			&& old.settings().scrollDropRate() == 1, "A beta 2 file was read as " + old);
 
 		for (String bad : List.of("", "{ oops", "[]", "{\"scrollsPerStar\": [1, 2]}", "{\"scrollsPerStar\": [0, 1, 2, 3]}",
 			"{\"scrollsPerStar\": null}", "{\"scrollsPerStar\": [\"many\", 1, 2, 3]}", "{\"scrollsPerStar\": [1, 2, 3, null]}",
@@ -79,11 +87,12 @@ public class LevelTest extends MoveTest {
 			"{\"moves\": {\"arc_bolt\": {\"damage\": 0}}}", "{\"moves\": {\"arc_bolt\": {\"damage\": -1}}}",
 			"{\"moves\": {\"arc_bolt\": {\"cooldown\": \"2\"}}}", "{\"moves\": {\"arc_bolt\": {\"cooldown\": 1000}}}",
 			"{\"moves\": {\"arc_bolt\": {\"enabled\": \"false\"}}}", "{\"moves\": {\"arc_bolt\": {\"enabled\": 0}}}",
+			"{\"scrollDropRate\": -1}", "{\"scrollDropRate\": 101}", "{\"scrollDropRate\": \"2\"}", "{\"scrollDropRate\": null}",
 			"{\"moves\": {\"arc_bolt\": {\"damge\": 2}}}")) {
 			Parsed parsed = ServerSettings.parse(bad);
 			check(parsed.problems().size() == 1, "Broken settings gave " + parsed.problems() + ": " + bad);
 			check(parsed.settings().scrollsPerStar().equals(ServerSettings.DEFAULT.scrollsPerStar())
-				&& parsed.settings().moves().values().stream().allMatch(MoveSettings.DEFAULT::equals), "Broken settings were used: " + bad);
+				&& parsed.settings().scrollDropRate() == 1 && parsed.settings().moves().values().stream().allMatch(MoveSettings.DEFAULT::equals), "Broken settings were used: " + bad);
 		}
 		Parsed half = ServerSettings.parse("{\"scrollsPerStar\": [1], \"moves\": {\"arc_bolt\": {\"damage\": 2, \"cooldown\": -1}}}");
 		check(half.settings().moves().get("arc_bolt").equals(new MoveSettings(true, 2, 1)), "One mistake undid the other settings: " + half);
@@ -93,7 +102,7 @@ public class LevelTest extends MoveTest {
 	private void settingsFileIsKept() {
 		String added = settingsFileAfterLoading("{\"scrollsPerStar\": [1, 2, 3, 4]}");
 		Parsed parsed = ServerSettings.parse(added);
-		check(parsed.problems().isEmpty() && parsed.settings().scrollsPerStar().equals(List.of(1, 2, 3, 4))
+		check(parsed.problems().isEmpty() && parsed.settings().scrollsPerStar().equals(List.of(1, 2, 3, 4)) && added.contains("\"scrollDropRate\": 1.0")
 			&& parsed.settings().moves().size() == Moves.all().size(), "An older file became " + added);
 		String complete = added.replaceAll("\\s+", " ").replaceFirst("1\\.0", "0.3");
 		check(settingsFileAfterLoading(complete).equals(complete), "A complete file was changed");
@@ -122,7 +131,7 @@ public class LevelTest extends MoveTest {
 			ServerSettings.reset();
 			float normal = damageAt(move, 1);
 			int normalCooldown = move.cooldownTicks(1);
-			ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), Map.of(move.id(), new MoveSettings(true, 0.5F, 2))));
+			ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), 1, Map.of(move.id(), new MoveSettings(true, 0.5F, 2))));
 			float changed = damageAt(move, 1);
 			check(Math.abs(changed - normal / 2) < 0.1F, move.id() + " did " + changed + " instead of half of " + normal);
 			check(move.cooldownTicks(1) == normalCooldown * 2, move.id() + " has a cooldown of " + move.cooldownTicks(1));
@@ -140,15 +149,17 @@ public class LevelTest extends MoveTest {
 		context.takeScreenshot("settings_in_menu");
 		press(InputConstants.KEY_ESCAPE);
 		context.waitTicks(3);
-		ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), Map.of("arc_bolt", new MoveSettings(true, -1, 1))));
+		ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), 1, Map.of("arc_bolt", new MoveSettings(true, -1, 1))));
 		check(ServerSettings.move("arc_bolt").damage() == 0.5F, "Impossible settings from a server were used");
+		ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), -1, Map.of()));
+		check(ServerSettings.current().scrollDropRate() == 1, "An impossible drop rate from a server was used");
 		ServerSettings.reset();
 		wildfireUsesTheDashSetting();
 	}
 
 	/** Gale Dash only hurts burning targets, normally for 4. */
 	private void wildfireUsesTheDashSetting() {
-		ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), Map.of("gale_dash", new MoveSettings(true, 5, 1))));
+		ServerSettings.useFromServer(new ServerSettings(List.of(2, 4, 8, 16), 1, Map.of("gale_dash", new MoveSettings(true, 5, 1))));
 		equip(Moves.GALE_DASH, 1);
 		summon("iron_golem", "~", "~4");
 		server(player -> {

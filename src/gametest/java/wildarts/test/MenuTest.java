@@ -196,7 +196,7 @@ public class MenuTest extends MoveTest {
 		for (String move : moves) {
 			off.put(move, new MoveSettings(false, 1, 1));
 		}
-		ServerSettings.useFromServer(new ServerSettings(ServerSettings.DEFAULT.scrollsPerStar(), off));
+		ServerSettings.useFromServer(new ServerSettings(ServerSettings.DEFAULT.scrollsPerStar(), 1, off));
 	}
 
 	/** Tries a scroll that should not be used up. */
