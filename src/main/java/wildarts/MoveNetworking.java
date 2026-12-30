@@ -1,7 +1,6 @@
 package wildarts;
 
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import java.util.List;
 import wildarts.move.Move;
 import wildarts.move.Moves;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -57,25 +56,25 @@ public final class MoveNetworking {
 		}
 	}
 
-	/** "Stars cost this many scrolls here." Sent when a player joins. */
-	public record SyncStarCosts(List<Integer> costs) implements CustomPacketPayload {
-		public static final Type<SyncStarCosts> TYPE = new Type<>(WildArts.id("star_costs"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, SyncStarCosts> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(16)), SyncStarCosts::costs, SyncStarCosts::new);
+	/** "This server uses these settings." Sent when a player joins. */
+	public record SyncSettings(ServerSettings settings) implements CustomPacketPayload {
+		public static final Type<SyncSettings> TYPE = new Type<>(WildArts.id("settings"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SyncSettings> CODEC =
+			StreamCodec.composite(ServerSettings.CODEC, SyncSettings::settings, SyncSettings::new);
 
 		@Override
-		public Type<SyncStarCosts> type() {
+		public Type<SyncSettings> type() {
 			return TYPE;
 		}
 	}
 
 	public static void register() {
-		PayloadTypeRegistry.clientboundPlay().register(SyncStarCosts.TYPE, SyncStarCosts.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SyncSettings.TYPE, SyncSettings.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Callout.TYPE, Callout.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MoveEffect.TYPE, MoveEffect.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((connection, sender, server) -> {
-			if (ServerPlayNetworking.canSend(connection.getPlayer(), SyncStarCosts.TYPE)) {
-				ServerPlayNetworking.send(connection.getPlayer(), new SyncStarCosts(StarCosts.current()));
+			if (ServerPlayNetworking.canSend(connection.getPlayer(), SyncSettings.TYPE)) {
+				ServerPlayNetworking.send(connection.getPlayer(), new SyncSettings(ServerSettings.current()));
 			}
 		});
 		PayloadTypeRegistry.serverboundPlay().register(UseMove.TYPE, UseMove.CODEC);

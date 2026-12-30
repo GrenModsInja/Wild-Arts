@@ -15,8 +15,8 @@ public class WildArts implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		StarCosts.load();
 		Moves.register();
+		ServerSettings.load();
 		ModContent.register();
 		MoveSound.register();
 		ScrollLoot.register();

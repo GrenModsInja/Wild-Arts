@@ -20,7 +20,7 @@ public class CinderBurstMove extends Move {
 	}
 
 	@Override
-	public float damage(int moveLevel) {
+	protected float normalDamage(int moveLevel) {
 		return moveLevel >= 3 ? 2.5F : 2;
 	}
 

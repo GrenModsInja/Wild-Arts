@@ -6,8 +6,8 @@ import wildarts.client.effect.CinderRenderer;
 import wildarts.client.effect.RimeShardRenderer;
 import wildarts.client.effect.TideStarRenderer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import wildarts.StarCosts;
-import wildarts.MoveNetworking.SyncStarCosts;
+import wildarts.ServerSettings;
+import wildarts.MoveNetworking.SyncSettings;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import wildarts.move.Move;
 import wildarts.MoveScrollItem;
@@ -72,9 +72,9 @@ public class WildArtsClient implements ClientModInitializer {
 				lines.add(MoveScreen.nextLevel(PlayerData.moves(player), scroll.move()).copy().withStyle(ChatFormatting.DARK_GRAY));
 			}
 		});
-		ClientPlayNetworking.registerGlobalReceiver(SyncStarCosts.TYPE,
-			(payload, context) -> StarCosts.useFromServer(payload.costs()));
-		ClientPlayConnectionEvents.DISCONNECT.register((connection, minecraft) -> StarCosts.reset());
+		ClientPlayNetworking.registerGlobalReceiver(SyncSettings.TYPE,
+			(payload, context) -> ServerSettings.useFromServer(payload.settings()));
+		ClientPlayConnectionEvents.DISCONNECT.register((connection, minecraft) -> ServerSettings.reset());
 		ClientSettings.load();
 		MoveEffects.register();
 		registerRenderers();

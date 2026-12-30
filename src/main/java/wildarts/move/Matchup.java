@@ -28,7 +28,7 @@ public enum Matchup {
 	}
 
 	public static Matchup of(Move move, LivingEntity target) {
-		if (move.damage(1) == 0) {
+		if (!move.hurts()) {
 			return NORMAL;
 		}
 		if (move == Moves.CINDER_BURST && (target.fireImmune() || target.hasEffect(MobEffects.FIRE_RESISTANCE))) {

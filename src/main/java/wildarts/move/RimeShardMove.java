@@ -16,7 +16,7 @@ public class RimeShardMove extends Move {
 	}
 
 	@Override
-	public float damage(int moveLevel) {
+	protected float normalDamage(int moveLevel) {
 		return moveLevel >= 3 ? 6 : 5;
 	}
 

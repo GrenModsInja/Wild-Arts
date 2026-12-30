@@ -19,7 +19,7 @@ public class GaleDashMove extends Move {
 	}
 
 	@Override
-	public float damage(int moveLevel) {
+	protected float normalDamage(int moveLevel) {
 		return 0;
 	}
 
@@ -48,7 +48,7 @@ public class GaleDashMove extends Move {
 			.filter(target -> Combo.ready(Moves.GALE_DASH, target) == Combo.WILDFIRE).toList();
 		for (LivingEntity target : burning) {
 			target.damageCooldownTime = 0;
-			if (!target.hurtServer(level, level.damageSources().playerAttack(player), moveLevel >= 3 ? 5 : 4)) {
+			if (!target.hurtServer(level, level.damageSources().playerAttack(player), Moves.GALE_DASH.onThisServer(moveLevel >= 3 ? 5 : 4))) {
 				continue;
 			}
 			Hits.celebrate(level, player, target, Combo.WILDFIRE);

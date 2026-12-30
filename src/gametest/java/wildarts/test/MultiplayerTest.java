@@ -1,6 +1,6 @@
 package wildarts.test;
 
-import wildarts.StarCosts;
+import wildarts.ServerSettings;
 import com.mojang.blaze3d.platform.InputConstants;
 import wildarts.ModContent;
 import wildarts.MoveNetworking.EquipMove;
@@ -105,8 +105,10 @@ public class MultiplayerTest implements FabricClientGameTest {
 			return;
 		}
 
-		// This server's file makes every star cost one scroll. Alice's own file still has the normal costs.
-		check(StarCosts.current().equals(List.of(1, 1, 1, 1)), "The server's star costs never arrived: " + StarCosts.current());
+		// This server's file makes every star cost one scroll, and Quake Stomp half as strong and twice as slow.
+		// Alice's own file still has the normal settings.
+		check(ServerSettings.current().scrollsPerStar().equals(List.of(1, 1, 1, 1)) && Moves.QUAKE_STOMP.damage(1) == 3
+			&& Moves.QUAKE_STOMP.cooldownTicks(1) == 320, "The server's settings never arrived: " + ServerSettings.current());
 		command("item replace entity Alice weapon.mainhand with wildarts:gale_dash_scroll 4");
 		context.waitFor(minecraft -> minecraft.player.getMainHandItem().getCount() == 4);
 		for (int stars = 2; stars <= 5; stars++) {
@@ -120,6 +122,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 		for (Move move : List.of(Moves.TIDE_SHURIKEN, Moves.QUAKE_STOMP, Moves.CINDER_BURST, Moves.RIME_SHARD, Moves.ARC_BOLT)) {
 			float health = attackBob(move);
 			check(health < 20, move.id() + " did not hurt Bob");
+			check(move != Moves.QUAKE_STOMP || health == 17, "Quake Stomp ignored the server's damage: Bob has " + health);
 			System.out.println("MULTI " + move.id() + " left Bob at " + health);
 		}
 
@@ -147,7 +150,8 @@ public class MultiplayerTest implements FabricClientGameTest {
 
 		PlayerMoves before = moves();
 		leave();
-		check(StarCosts.current().equals(StarCosts.DEFAULT), "The server's star costs stayed after leaving");
+		check(ServerSettings.current().scrollsPerStar().equals(ServerSettings.DEFAULT.scrollsPerStar()) && Moves.QUAKE_STOMP.damage(1) == 6,
+			"The server's settings stayed after leaving");
 		join();
 		context.waitTicks(20);
 		check(moves().equals(before), "Alice lost her moves after rejoining: " + moves());

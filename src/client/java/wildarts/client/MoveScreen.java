@@ -2,7 +2,7 @@ package wildarts.client;
 
 import wildarts.move.Combo;
 import net.minecraft.client.gui.Font;
-import wildarts.StarCosts;
+import wildarts.ServerSettings;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -275,8 +275,8 @@ public class MoveScreen extends Screen {
 			int level = levelOf(card.move);
 			float damage = card.move.damage(level);
 			Component stats = Component.translatable("screen.wildarts.stats",
-				Component.translatable("move.wildarts." + card.move.id() + ".damage", number(damage), number(damage / 2)),
-				number(card.move.cooldownTicks(level) / 20F));
+				Component.translatable("move.wildarts." + card.move.id() + ".damage", Move.number(damage), Move.number(damage / 2)),
+				Move.number(card.move.cooldownTicks(level) / 20F));
 			graphics.centeredText(font, stats, width / 2, y, 0xFF000000 | card.move.color());
 		} else {
 			graphics.centeredText(font, card.getMessage(), width / 2, y, 0xFF9090A0);
@@ -300,13 +300,7 @@ public class MoveScreen extends Screen {
 			return Component.translatable("screen.wildarts.mastered");
 		}
 		return Component.translatable("screen.wildarts.next", moves.progress(move.id()),
-			StarCosts.toLevelUp(level), move.bonus(level + 1));
-	}
-
-	/** At most one decimal, and none for whole numbers. */
-	private static String number(float value) {
-		float rounded = Math.round(value * 10) / 10F;
-		return rounded == (int) rounded ? Integer.toString((int) rounded) : Float.toString(rounded);
+			ServerSettings.toLevelUp(level), move.bonus(level + 1));
 	}
 
 	@Override
