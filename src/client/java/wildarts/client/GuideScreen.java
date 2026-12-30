@@ -60,10 +60,15 @@ public class GuideScreen extends Screen {
 	}
 
 	private void drawCombos(GuiGraphicsExtractor graphics) {
-		int row = Math.min(48, (height - TOP - BOTTOM) / Combo.ALL.size());
-		for (int i = 0; i < Combo.ALL.size(); i++) {
-			Combo combo = Combo.ALL.get(i);
-			int y = top(row, Combo.ALL.size()) + i * row;
+		List<Combo> combos = Combo.ALL.stream().filter(Combo::enabled).toList();
+		if (combos.isEmpty()) {
+			drawAllOff(graphics);
+			return;
+		}
+		int row = Math.min(48, (height - TOP - BOTTOM) / combos.size());
+		for (int i = 0; i < combos.size(); i++) {
+			Combo combo = combos.get(i);
+			int y = top(row, combos.size()) + i * row;
 			panel(graphics, y, row, combo.color());
 			int middle = y + (row - 4) / 2;
 			MoveHud.drawIcon(graphics, combo.first(), left() + 10, middle - 8, 0xFFFFFFFF);
@@ -71,6 +76,11 @@ public class GuideScreen extends Screen {
 			MoveHud.drawIcon(graphics, combo.second(), left() + 42, middle - 8, 0xFFFFFFFF);
 			text(graphics, combo.displayName(), combo.description(), left() + 68, middle, combo.color());
 		}
+	}
+
+	/** Instead of an empty page. */
+	private void drawAllOff(GuiGraphicsExtractor graphics) {
+		graphics.centeredText(font, Component.translatable("screen.wildarts.all_off"), width / 2, height / 2 - 4, 0xFFC8C8D8);
 	}
 
 	private void text(GuiGraphicsExtractor graphics, Component name, Component description, int x, int middle, int color) {
@@ -84,7 +94,11 @@ public class GuideScreen extends Screen {
 	}
 
 	private void drawMatchups(GuiGraphicsExtractor graphics) {
-		List<Move> moves = Moves.all().stream().filter(Move::hurts).toList();
+		List<Move> moves = Moves.all().stream().filter(move -> move.hurts() && move.enabled()).toList();
+		if (moves.isEmpty()) {
+			drawAllOff(graphics);
+			return;
+		}
 		int row = Math.min(40, (height - TOP - BOTTOM) / moves.size());
 		for (int i = 0; i < moves.size(); i++) {
 			Move move = moves.get(i);

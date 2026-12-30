@@ -1,4 +1,8 @@
 {
+  "fabric:load_conditions": {
+    "condition": "wildarts:move_enabled",
+    "move": "rime_shard"
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_item": {

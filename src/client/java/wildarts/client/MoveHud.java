@@ -22,6 +22,8 @@ public class MoveHud implements HudElement {
 	private static final int BOX = 20;
 	private static final int GAP = 2;
 	private static final int MARGIN = 4;
+	/** Darkens the picture of a move the server turned off. */
+	static final int TURNED_OFF = 0xFF55555F;
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
@@ -47,7 +49,14 @@ public class MoveHud implements HudElement {
 	private static void drawSlot(
 		GuiGraphicsExtractor graphics, Font font, LocalPlayer player, Move move, int x, int y, boolean selected) {
 		graphics.fill(x, y, x + BOX, y + BOX, 0x90000000);
-		if (move != null) {
+		if (move != null && !move.enabled()) {
+			drawIcon(graphics, move, x + 2, y + 2, TURNED_OFF);
+			if (selected) {
+				Component off = Component.translatable("hint.wildarts.turned_off");
+				graphics.text(font, move.displayName(), x - 5 - font.width(move.displayName()), y + 1, 0xFF9090A0);
+				graphics.text(font, off, x - 5 - font.width(off), y + 11, 0xFFFF7070);
+			}
+		} else if (move != null) {
 			drawIcon(graphics, move, x + 2, y + 2, 0xFFFFFFFF);
 			int left = PlayerData.cooldownLeft(player, move);
 			int level = PlayerData.moves(player).level(move.id());

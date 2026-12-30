@@ -6,15 +6,20 @@ import wildarts.ModContent;
 import wildarts.PlayerData;
 import wildarts.PlayerMoves;
 import wildarts.ScrollLoot;
+import wildarts.ServerSettings;
+import wildarts.ServerSettings.MoveSettings;
 import wildarts.move.Move;
 import wildarts.move.Moves;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -33,6 +38,7 @@ public class LootAndElementsTest extends MoveTest {
 			cinderBurstBurnsButNotBlazes();
 			rimeShardSlowsAGroup();
 			arcBoltJumps();
+			turnedOffMovesCantBeFound();
 		}
 	}
 
@@ -132,6 +138,38 @@ public class LootAndElementsTest extends MoveTest {
 			if (source.fromMob()) {
 				check(countScrolls(source, false, rolls) == 0, name + " dropped a scroll without a player kill");
 			}
+		}
+	}
+
+	/** No recipe, no recipe to unlock, nothing in chests or from mobs, and nothing in the creative tab. */
+	private void turnedOffMovesCantBeFound() {
+		ServerSettings.useFromServer(new ServerSettings(ServerSettings.DEFAULT.scrollsPerStar(),
+			Map.of("rime_shard", new MoveSettings(false, 1, 1))));
+		checkOnlyFindable(false);
+		ServerSettings.reset();
+		checkOnlyFindable(true);
+	}
+
+	/** Every move can be found, except Rime Shard while it is turned off. */
+	private void checkOnlyFindable(boolean rimeShard) {
+		command("reload");
+		context.waitTicks(100);
+		for (Move move : Moves.all()) {
+			boolean expected = move != Moves.RIME_SHARD || rimeShard;
+			check(server(player -> player.level().getServer().getRecipeManager()
+				.byKey(ResourceKey.create(Registries.RECIPE, WildArts.id(move.id() + "_scroll"))).isPresent()) == expected,
+				"Wrong recipe for " + move.id());
+			check(server(player -> player.level().getServer().getAdvancements()
+				.get(WildArts.id("recipes/misc/" + move.id() + "_scroll")) != null) == expected, "Wrong recipe unlock for " + move.id());
+			check(server(player -> {
+				CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(WildArts.id("moves"));
+				tab.buildContents(new CreativeModeTab.ItemDisplayParameters(player.level().enabledFeatures(), true, player.level().registryAccess()));
+				return tab.contains(new ItemStack(ModContent.scroll(move)));
+			}) == expected, "Wrong creative tab for " + move.id());
+		}
+		for (ScrollLoot.Source source : ScrollLoot.SOURCES) {
+			boolean expected = source.move() != Moves.RIME_SHARD || rimeShard;
+			check(countScrolls(source, true, 1000) > 0 == expected, "Wrong loot in " + source.table().identifier().getPath());
 		}
 	}
 

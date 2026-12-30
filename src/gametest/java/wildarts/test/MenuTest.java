@@ -1,14 +1,24 @@
 package wildarts.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.components.AbstractWidget;
 import wildarts.move.Moves;
 import wildarts.move.Move;
 import wildarts.PlayerData;
 import wildarts.PlayerMoves;
+import wildarts.ModContent;
+import wildarts.MoveNetworking.EquipMove;
+import wildarts.ServerSettings;
+import wildarts.ServerSettings.MoveSettings;
 import wildarts.client.MoveScreen;
+import wildarts.client.WildArtsClient;
 
 /** The move menu with a real mouse and keyboard, at several window sizes. */
 public class MenuTest extends MoveTest {
@@ -53,6 +63,7 @@ public class MenuTest extends MoveTest {
 
 			smallWindow();
 			fightLocksCards();
+			turnedOffMoves();
 		}
 	}
 
@@ -115,6 +126,89 @@ public class MenuTest extends MoveTest {
 		click("Rime Shard");
 		check(client().slots().getFirst().equals("rime_shard"), "The menu stayed locked after the fight");
 		press(InputConstants.KEY_ESCAPE);
+	}
+
+	/** A move the server turned off can't be used, learned or equipped, but the player keeps it and its stars. */
+	private void turnedOffMoves() {
+		command("kill @e[tag=target]");
+		learn("tide_shuriken", "gale_dash", "quake_stomp", "cinder_burst");
+		stars("tide_shuriken", 6);
+		server(player -> player.removeAttached(PlayerData.COOLDOWNS));
+		turnOff("tide_shuriken", "arc_bolt");
+		context.runOnClient(minecraft -> WildArtsClient.selectedSlot = 0);
+		press(InputConstants.KEY_V);
+		context.waitTicks(5);
+		check(server(player -> PlayerData.cooldownLeft(player, Moves.TIDE_SHURIKEN)) == 0, "A turned off move was used");
+		context.takeScreenshot("turned_off_use");
+		for (int expected : new int[] {1, 2, 3, 1}) {
+			press(InputConstants.KEY_Z);
+			context.waitTicks(2);
+			int slot = context.computeOnClient(minecraft -> WildArtsClient.selectedSlot);
+			check(slot == expected, "Swapping went to slot " + slot + " instead of " + expected);
+		}
+
+		useScroll(Moves.ARC_BOLT);
+		check(!client().knows("arc_bolt"), "A turned off move was learned");
+		useScroll(Moves.TIDE_SHURIKEN);
+		check(client().progress("tide_shuriken") == 0 && client().level("tide_shuriken") == 3, "A turned off move changed: " + client());
+
+		open();
+		pointAt("Tide Shuriken");
+		context.takeScreenshot("turned_off_menu");
+		long unknown = context.computeOnClient(minecraft -> minecraft.gui.screen().children().stream()
+			.filter(child -> child instanceof AbstractWidget widget && widget.getMessage().getString().equals("???")).count());
+		check(unknown == 1, "Only Rime Shard should be left to find, but there are " + unknown);
+		click("Slot 2: Gale Dash");
+		click("Tide Shuriken");
+		context.runOnClient(minecraft -> ClientPlayNetworking.send(new EquipMove(1, "tide_shuriken")));
+		context.waitTicks(5);
+		checkSlots("tide_shuriken", "gale_dash", "quake_stomp", "cinder_burst");
+		click("Guide");
+		context.takeScreenshot("turned_off_combos");
+		click("Matchups");
+		context.takeScreenshot("turned_off_matchups");
+		press(InputConstants.KEY_ESCAPE);
+		click("Done");
+
+		// With nothing left to show, the pages say why.
+		turnOff(Moves.all().stream().map(Move::id).toArray(String[]::new));
+		press(InputConstants.KEY_Z);
+		open();
+		context.takeScreenshot("all_off_menu");
+		click("Guide");
+		context.takeScreenshot("all_off_combos");
+		click("Matchups");
+		context.waitTicks(3);
+		press(InputConstants.KEY_ESCAPE);
+		click("Done");
+
+		// Turned on again, everything is back.
+		ServerSettings.reset();
+		check(client().level("tide_shuriken") == 3, "Stars were lost: " + client());
+		context.runOnClient(minecraft -> WildArtsClient.selectedSlot = 0);
+		press(InputConstants.KEY_V);
+		context.waitTicks(5);
+		check(server(player -> PlayerData.cooldownLeft(player, Moves.TIDE_SHURIKEN)) > 0, "The move did not come back");
+	}
+
+	private void turnOff(String... moves) {
+		Map<String, MoveSettings> off = new HashMap<>();
+		for (String move : moves) {
+			off.put(move, new MoveSettings(false, 1, 1));
+		}
+		ServerSettings.useFromServer(new ServerSettings(ServerSettings.DEFAULT.scrollsPerStar(), off));
+	}
+
+	/** Tries a scroll that should not be used up. */
+	private void useScroll(Move move) {
+		server(player -> {
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModContent.scroll(move)));
+			return null;
+		});
+		context.waitTicks(5);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitTicks(6);
+		check(server(player -> player.getMainHandItem().getCount()) == 1, "The scroll of a turned off move was used up");
 	}
 
 	private void learn(String... moves) {

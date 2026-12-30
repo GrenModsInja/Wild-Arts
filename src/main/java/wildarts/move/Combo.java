@@ -38,6 +38,11 @@ public record Combo(String id, Move first, Move second, Predicate<LivingEntity> 
 		return first == move || second == move;
 	}
 
+	/** Whether this server has both moves turned on. */
+	public boolean enabled() {
+		return first.enabled() && second.enabled();
+	}
+
 	public Component displayName() {
 		return Component.translatable("combo.wildarts." + id);
 	}

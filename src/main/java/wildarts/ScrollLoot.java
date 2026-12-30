@@ -77,7 +77,7 @@ public final class ScrollLoot {
 				return;
 			}
 			for (Source source : SOURCES) {
-				if (!source.table().equals(key)) {
+				if (!source.table().equals(key) || !source.move().enabled()) {
 					continue;
 				}
 				LootPool.Builder pool = LootPool.lootPool().add(LootItem.lootTableItem(ModContent.scroll(source.move())));

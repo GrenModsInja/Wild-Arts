@@ -21,6 +21,8 @@ class MoveCard extends SlantedButton {
 
 	final Move move;
 	final boolean learned;
+	/** Learned, and not turned off by the server. */
+	final boolean available;
 	private final MoveScreen screen;
 	private final int index;
 
@@ -29,6 +31,7 @@ class MoveCard extends SlantedButton {
 		this.screen = screen;
 		this.move = move;
 		this.learned = learned;
+		this.available = learned && move.enabled();
 		this.index = index;
 	}
 
@@ -40,7 +43,7 @@ class MoveCard extends SlantedButton {
 
 	/** Cards stay readable when they can't be equipped, but they stop acting like buttons. */
 	private boolean usable() {
-		return learned && !screen.locked();
+		return available && !screen.locked();
 	}
 
 	@Override
@@ -93,7 +96,7 @@ class MoveCard extends SlantedButton {
 		if (entered == 0) {
 			return;
 		}
-		int color = learned ? move.color() : 0x5A5A70;
+		int color = available ? move.color() : 0x5A5A70;
 		int x = getX();
 		int y = getY();
 		int right = getRight();
@@ -110,8 +113,8 @@ class MoveCard extends SlantedButton {
 			graphics.fill(x - size, y - size, right + size, bottom + size, ARGB.color(Math.round(38 * forward), color));
 		}
 		graphics.fill(x + 3, y + 4, right + 3, bottom + 4, 0x70000000);
-		graphics.fillGradient(x, y, right, bottom, shade(color, 0.16F + 0.1F * forward), shade(color, learned ? 0.62F + 0.2F * forward : 0.3F));
-		if (learned) {
+		graphics.fillGradient(x, y, right, bottom, shade(color, 0.16F + 0.1F * forward), shade(color, available ? 0.62F + 0.2F * forward : 0.3F));
+		if (available) {
 			drawSpeedLines(graphics, color);
 		}
 		graphics.fill(x, bottom - NAME_HEIGHT, right, bottom, 0xD0101018);
@@ -164,7 +167,7 @@ class MoveCard extends SlantedButton {
 			graphics.pose().translate(0.7F, 0.7F);
 			MoveHud.drawIcon(graphics, move, -8, -8, 0x90000000);
 			graphics.pose().translate(-0.7F, -0.7F);
-			MoveHud.drawIcon(graphics, move, -8, -8, 0xFFFFFFFF);
+			MoveHud.drawIcon(graphics, move, -8, -8, available ? 0xFFFFFFFF : MoveHud.TURNED_OFF);
 		} else {
 			MoveHud.drawIcon(graphics, move, -8, -8, 0xFF000000);
 		}
@@ -180,7 +183,7 @@ class MoveCard extends SlantedButton {
 		int y = getBottom() - NAME_HEIGHT / 2 + 1 - count * 5;
 		for (int i = 0; i < count; i++) {
 			graphics.centeredText(font, lines.get(i), middle, y + i * 10,
-				learned ? 0xFFFFFFFF : 0xFF9090A0);
+				available ? 0xFFFFFFFF : 0xFF9090A0);
 		}
 	}
 

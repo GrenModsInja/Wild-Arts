@@ -32,6 +32,10 @@ public class MoveScrollItem extends Item {
 		if (!(user instanceof ServerPlayer player)) {
 			return InteractionResult.SUCCESS;
 		}
+		if (!move.enabled()) {
+			player.sendOverlayMessage(Component.translatable("message.wildarts.turned_off", move.displayName()));
+			return InteractionResult.FAIL;
+		}
 		PlayerMoves moves = PlayerData.moves(player);
 		int before = moves.level(move.id());
 		if (before == Move.MAX_LEVEL) {
@@ -52,7 +56,7 @@ public class MoveScrollItem extends Item {
 				Component.keybind("key.wildarts.menu")));
 		// Learning the second half of a combo is the best moment to explain it.
 		for (Combo combo : Combo.ALL) {
-			if (combo.uses(move) && updated.knows(combo.first().id()) && updated.knows(combo.second().id())) {
+			if (combo.uses(move) && combo.enabled() && updated.knows(combo.first().id()) && updated.knows(combo.second().id())) {
 				player.sendSystemMessage(Component.translatable("message.wildarts.new_combo",
 					combo.displayName().copy().withColor(combo.color()), combo.description()));
 			}
@@ -83,6 +87,9 @@ public class MoveScrollItem extends Item {
 	public void appendHoverText(
 		ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
 		lines.accept(move.description().copy().withStyle(ChatFormatting.GRAY));
+		if (!move.enabled()) {
+			lines.accept(Component.translatable("screen.wildarts.turned_off").withStyle(ChatFormatting.RED));
+		}
 		if (move.chance() > 0) {
 			lines.accept(move.chanceText().copy().withColor(0xFFE066));
 		}
@@ -91,7 +98,7 @@ public class MoveScrollItem extends Item {
 			lines.accept(Component.translatable("tooltip.wildarts.resisted", move.badAgainst()).withColor(Matchup.RESISTED.color()));
 		}
 		for (Combo combo : Combo.ALL) {
-			if (combo.uses(move)) {
+			if (combo.uses(move) && combo.enabled()) {
 				lines.accept(Component.translatable("tooltip.wildarts.combo", combo.first().displayName(),
 					combo.second().displayName(), combo.displayName()).withColor(combo.color()));
 			}

@@ -17,6 +17,7 @@ public class WildArts implements ModInitializer {
 	public void onInitialize() {
 		Moves.register();
 		ServerSettings.load();
+		MoveEnabledCondition.register();
 		ModContent.register();
 		MoveSound.register();
 		ScrollLoot.register();

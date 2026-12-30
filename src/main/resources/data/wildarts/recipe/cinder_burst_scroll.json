@@ -1,4 +1,8 @@
 {
+  "fabric:load_conditions": {
+    "condition": "wildarts:move_enabled",
+    "move": "cinder_burst"
+  },
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [

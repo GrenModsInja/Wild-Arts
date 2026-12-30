@@ -1,4 +1,8 @@
 {
+  "fabric:load_conditions": {
+    "condition": "wildarts:move_enabled",
+    "move": "tide_shuriken"
+  },
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_item": {

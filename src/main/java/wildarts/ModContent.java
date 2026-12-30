@@ -47,7 +47,8 @@ public final class ModContent {
 			FabricCreativeModeTab.builder()
 				.title(Component.translatable("itemGroup.wildarts"))
 				.icon(() -> new ItemStack(scroll(Moves.TIDE_SHURIKEN)))
-				.displayItems((parameters, output) -> SCROLLS.values().forEach(output::accept))
+				.displayItems((parameters, output) -> Moves.all().stream()
+					.filter(Move::enabled).forEach(move -> output.accept(scroll(move))))
 				.build());
 	}
 
