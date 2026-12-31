@@ -208,5 +208,26 @@
         "pitch": 1.6
       }
     ]
+  },
+  "move.scroll_open_1": {
+    "subtitle": "subtitles.wildarts.scroll_open",
+    "sounds": [
+      {
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 0.75
+      }
+    ]
+  },
+  "move.scroll_open_2": {
+    "sounds": [
+      {
+        "name": "minecraft:ui.cartography_table.take_result",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 0.9
+      }
+    ]
   }
 }

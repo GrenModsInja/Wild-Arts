@@ -9,11 +9,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The sounds of the moves. Each one is two sounds played together. They are listed in sounds.json, which mixes
+ * The sounds of the moves, and of opening a scroll. Each one is two sounds played together. They are listed in sounds.json, which mixes
  * Minecraft's own sounds, so a resource pack can replace them.
  */
 public enum MoveSound {
-	TIDE_THROW, TIDE_SPLASH, GALE_DASH, QUAKE_STOMP, CINDER_SHOOT, CINDER_HIT, RIME_THROW, RIME_SHATTER, FREEZE, ARC_BOLT;
+	TIDE_THROW, TIDE_SPLASH, GALE_DASH, QUAKE_STOMP, CINDER_SHOOT, CINDER_HIT, RIME_THROW, RIME_SHATTER, FREEZE, ARC_BOLT, SCROLL_OPEN;
 
 	private static final int LAYERS = 2;
 

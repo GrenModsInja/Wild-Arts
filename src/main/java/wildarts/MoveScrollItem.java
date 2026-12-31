@@ -61,8 +61,7 @@ public class MoveScrollItem extends Item {
 					combo.displayName().copy().withColor(combo.color()), combo.description()));
 			}
 		}
-		level.playSound(null, player.getX(), player.getY(), player.getZ(),
-			SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
+		playSound(level, player, true);
 		return InteractionResult.SUCCESS;
 	}
 
@@ -75,8 +74,16 @@ public class MoveScrollItem extends Item {
 			player.sendOverlayMessage(Component.translatable("message.wildarts.progress",
 				move.displayName(), updated.progress(move.id()), ServerSettings.toLevelUp(now)));
 		}
-		level.playSound(null, player.getX(), player.getY(), player.getZ(),
-			now > before ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6F, 1.2F);
+		playSound(level, player, now > before);
+	}
+
+	/** Paper unrolling, with a quiet cheer for a new move or star. */
+	private static void playSound(Level level, ServerPlayer player, boolean celebrate) {
+		MoveSound.SCROLL_OPEN.play(level, player.position());
+		if (celebrate) {
+			level.playSound(null, player.getX(), player.getY(), player.getZ(),
+				SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.35F, 1.3F);
+		}
 	}
 
 	public Move move() {
