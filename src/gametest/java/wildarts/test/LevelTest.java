@@ -9,11 +9,14 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
@@ -204,6 +207,9 @@ public class LevelTest extends MoveTest {
 
 	/** 31 scrolls in all, one at a time with real clicks. The next one is not used up. */
 	private void scrollsLevelUp() {
+		List<String> heard = new CopyOnWriteArrayList<>();
+		SoundEventListener listener = (sound, event, range, subtitles) -> heard.add(sound.getIdentifier().toString());
+		context.runOnClient(minecraft -> minecraft.getSoundManager().addListener(listener));
 		for (int used = 1; used <= 32; used++) {
 			// Refill now and then, because scrolls only stack to 16.
 			if (used % 16 == 1) {
@@ -229,6 +235,12 @@ public class LevelTest extends MoveTest {
 			}
 		}
 		check(server(player -> player.getMainHandItem().getCount()) == 1, "A mastered move should not use up scrolls");
+		context.runOnClient(minecraft -> minecraft.getSoundManager().removeListener(listener));
+		for (String layer : List.of("wildarts:move.scroll_open_1", "wildarts:move.scroll_open_2")) {
+			check(Collections.frequency(heard, layer) == 31, "31 scrolls played " + layer + " this often: " + Collections.frequency(heard, layer));
+		}
+		check(Collections.frequency(heard, "minecraft:entity.player.levelup") == 5, "Only learning and new stars should cheer: " + heard);
+		check(!heard.contains("minecraft:entity.experience_orb.pickup"), "Scrolls still play the experience sound");
 		context.takeScreenshot("mastered");
 		server(player -> {
 			player.getInventory().clearContent();
