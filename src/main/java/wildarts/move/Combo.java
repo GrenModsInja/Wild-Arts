@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 
 /** One move sets a target up, and a second one finishes the combo. Works on both the server and a player's game. */
 public record Combo(String id, Move first, Move second, Predicate<LivingEntity> setUp, double reach) {
@@ -17,7 +18,11 @@ public record Combo(String id, Move first, Move second, Predicate<LivingEntity> 
 	/** Reaches far, because Cinder Burst pushes its target about four blocks away. */
 	public static final Combo WILDFIRE = new Combo("wildfire", Moves.CINDER_BURST, Moves.GALE_DASH, LivingEntity::isOnFire, 7);
 
-	public static final List<Combo> ALL = List.of(SURGE, FREEZE, SHATTER, WILDFIRE);
+	/** Holds mobs longer. Players would hate that, so they are hurt more instead. */
+	public static final Combo OVERGROWTH = new Combo("overgrowth", Moves.TIDE_SHURIKEN, Moves.VINE_SNARE,
+		target -> Marks.isWet(target) && VineSnareMove.canReach(target), VineSnareMove.RANGE);
+
+	public static final List<Combo> ALL = List.of(SURGE, FREEZE, SHATTER, WILDFIRE, OVERGROWTH);
 
 	/** The combo this move would finish on this target right now, or null. */
 	public static Combo ready(Move move, LivingEntity target) {
@@ -32,6 +37,11 @@ public record Combo(String id, Move first, Move second, Predicate<LivingEntity> 
 	/** The combo with this ID, or null. */
 	public static Combo get(String id) {
 		return ALL.stream().filter(combo -> combo.id.equals(id)).findFirst().orElse(null);
+	}
+
+	/** What this combo multiplies the second move's damage by. */
+	float damage(LivingEntity target) {
+		return this == FREEZE || this == OVERGROWTH && !(target instanceof Player) ? 1 : DAMAGE;
 	}
 
 	public boolean uses(Move move) {

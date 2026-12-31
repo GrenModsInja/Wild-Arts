@@ -53,6 +53,7 @@ One move sets a target up, and a second one finishes the combo.
 | Deep Freeze | Tide Shuriken, then Rime Shard | Freezes soaked targets for 2 seconds. Players freeze for 1 second, then can't be frozen again for 5 |
 | Shatter | Rime Shard, then Quake Stomp | 50% more damage to frosted targets |
 | Wildfire | Cinder Burst, then Gale Dash | Hurts burning targets within 7 blocks and spreads their fire |
+| Overgrowth | Tide Shuriken, then Vine Snare | Holds soaked mobs for 5 seconds instead of 3. Soaked players take 50% more damage instead |
 
 Water and rain soak targets too.
 
