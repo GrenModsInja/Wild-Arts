@@ -4,6 +4,7 @@
 
 Servers and players need to update together.
 
+- **New move: Vine Snare.** Vines race along the ground and hold what you look at in place. Find its scroll in jungle temples and trial chambers, get it from bogged, or craft it.
 - Server owners can change the damage and cooldown of each move in `config/wildarts.json`.
 - They can also turn a move off, so nobody can use, learn, craft or find it. Players who already learned it keep their stars.
 - They can also change how often scrolls are found in chests and from mobs.

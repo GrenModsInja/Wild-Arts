@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": {
+    "condition": "wildarts:move_enabled",
+    "move": "vine_snare"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:spore_blossom",
+    "minecraft:slime_ball",
+    "minecraft:slime_ball",
+    "minecraft:vine"
+  ],
+  "result": {
+    "id": "wildarts:vine_snare_scroll"
+  }
+}

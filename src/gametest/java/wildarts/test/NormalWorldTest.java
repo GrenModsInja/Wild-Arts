@@ -68,6 +68,10 @@ public class NormalWorldTest extends MoveTest {
 			fight(Moves.ARC_BOLT, "zombie", 7, 3);
 			check(hurt() == 3, "Arc Bolt only hurt " + hurt() + " of 3");
 
+			go(Level.OVERWORLD, "plains", 9000);
+			fight(Moves.VINE_SNARE, "pillager", 6, 0);
+			check(hurt() == 1 && count(MobEffects.SLOWNESS) == 1, "Vine Snare missed on natural ground");
+
 			go(Level.NETHER, "nether_wastes", 6000);
 			fight(Moves.CINDER_BURST, "hoglin", 7, 0);
 			check(hurt() == 1, "Cinder Burst missed in the Nether");

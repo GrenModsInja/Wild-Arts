@@ -32,6 +32,7 @@ import wildarts.PlayerMoves;
 import wildarts.ServerSettings;
 import wildarts.ServerSettings.MoveSettings;
 import wildarts.ServerSettings.Parsed;
+import wildarts.move.Marks;
 import wildarts.move.Move;
 import wildarts.move.Moves;
 import wildarts.move.TideStar;
@@ -53,6 +54,7 @@ public class LevelTest extends MoveTest {
 			cinderFiresFive();
 			rimeReachesFarther();
 			arcJumpsToFour();
+			vinesHoldThree();
 			galeGoesFarther();
 			settingsChangeMoves();
 		}
@@ -185,6 +187,7 @@ public class LevelTest extends MoveTest {
 		check(craft("paper", "blaze_rod", "blaze_rod", "ghast_tear").is(ModContent.scroll(Moves.CINDER_BURST)), "Cinder recipe");
 		check(craft("paper", "diamond", "blue_ice", "blue_ice").is(ModContent.scroll(Moves.RIME_SHARD)), "Rime recipe");
 		check(craft("paper", "echo_shard", "lightning_rod", "lightning_rod").is(ModContent.scroll(Moves.ARC_BOLT)), "Arc recipe");
+		check(craft("paper", "spore_blossom", "slime_ball", "slime_ball", "vine").is(ModContent.scroll(Moves.VINE_SNARE)), "Vine recipe");
 		check(craft("paper", "feather", "feather", "sugar", "sugar").isEmpty(), "The old, easy recipe still works");
 	}
 
@@ -337,6 +340,19 @@ public class LevelTest extends MoveTest {
 			press(InputConstants.KEY_V);
 			context.waitTicks(5);
 			check(count(husk -> husk.getHealth() < 20) == (level == 5 ? 5 : 3), "Wrong number of jumps at " + level);
+			clear();
+		}
+	}
+
+	private void vinesHoldThree() {
+		for (int level : new int[] {1, 5}) {
+			equip(Moves.VINE_SNARE, level);
+			for (String x : List.of("~", "~1.5", "~-1.5", "~3")) {
+				summon("husk", x, "~6");
+			}
+			press(InputConstants.KEY_V);
+			context.waitTicks(5);
+			check(count(Marks::isSnared) == (level == 5 ? 3 : 1), "Wrong number of snared husks at " + level + ": " + count(Marks::isSnared));
 			clear();
 		}
 	}

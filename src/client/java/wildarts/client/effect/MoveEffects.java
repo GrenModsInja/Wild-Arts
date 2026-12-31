@@ -34,7 +34,8 @@ public final class MoveEffects {
 
 	private static final List<Shape> SHAPES = new ArrayList<>();
 	private static final GroundCracks CRACKS = new GroundCracks();
-	private static final IceBlocks ICE = new IceBlocks();
+	private static final Casing ICE = Casing.ice();
+	private static final Casing VINES = Casing.vines();
 	private static ClientLevel level;
 
 	private MoveEffects() {
@@ -57,6 +58,7 @@ public final class MoveEffects {
 			case SPLASH -> splash(effect.from());
 			case EMBERS -> embers(effect.from());
 			case ICE -> ice(effect.from(), effect.size());
+			case VINES -> vines(effect.from(), effect.to());
 		}
 	}
 
@@ -66,6 +68,7 @@ public final class MoveEffects {
 			SHAPES.clear();
 			CRACKS.forget();
 			ICE.forget();
+			VINES.forget();
 			ScreenShake.stop();
 		}
 		if (level == null || minecraft.isPaused()) {
@@ -80,6 +83,7 @@ public final class MoveEffects {
 		}
 		CRACKS.tick(level);
 		ICE.tick(level);
+		VINES.tick(level);
 		ScreenShake.tick();
 		for (Entity entity : level.entitiesForRendering()) {
 			switch (entity) {
@@ -102,7 +106,7 @@ public final class MoveEffects {
 	}
 
 	private static void draw(LevelSubmitContext context) {
-		if (level == null || SHAPES.isEmpty() && ICE.count() == 0) {
+		if (level == null || SHAPES.isEmpty() && ICE.count() == 0 && VINES.count() == 0) {
 			return;
 		}
 		PoseStack pose = context.poseStack();
@@ -115,6 +119,7 @@ public final class MoveEffects {
 			pose.popPose();
 		}
 		ICE.draw(pose, context.submitNodeCollector(), camera, partialTicks);
+		VINES.draw(pose, context.submitNodeCollector(), camera, partialTicks);
 	}
 
 	// One method for each kind of effect.
@@ -187,6 +192,21 @@ public final class MoveEffects {
 		scatter(new DustParticleOptions(0xD8F8FF, 1.2F), at, 14, radius * 0.4, 0);
 	}
 
+	private static void vines(Vec3 from, Vec3 to) {
+		int strands = switch (ClientSettings.effects()) {
+			case FULL -> 4;
+			case REDUCED -> 2;
+			case MINIMAL -> 1;
+		};
+		SHAPES.add(new CreepingVines(level, from, to, strands));
+		BlockParticleOption moss = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSS_BLOCK.defaultBlockState());
+		// Starts a little ahead, so it does not cover the player's view.
+		for (double ahead = 1.5; ahead < from.distanceTo(to); ahead++) {
+			scatter(moss, from.lerp(to, ahead / from.distanceTo(to)).add(0, 0.2, 0), 4, 0.2, 0.02);
+		}
+		burst(moss, to.add(0, 0.3, 0), 30, 0.2);
+	}
+
 	// Particles
 
 	/** Fewer when the player wants less, but never none unless they asked for that. */
@@ -239,5 +259,9 @@ public final class MoveEffects {
 
 	public static int iceBlocks() {
 		return ICE.count();
+	}
+
+	public static int vineWraps() {
+		return VINES.count();
 	}
 }

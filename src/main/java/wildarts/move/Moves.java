@@ -15,6 +15,7 @@ public final class Moves {
 	public static final Move CINDER_BURST = add(new CinderBurstMove());
 	public static final Move RIME_SHARD = add(new RimeShardMove());
 	public static final Move ARC_BOLT = add(new ArcBoltMove());
+	public static final Move VINE_SNARE = add(new VineSnareMove());
 
 	private Moves() {
 	}

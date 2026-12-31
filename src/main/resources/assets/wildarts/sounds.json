@@ -209,6 +209,27 @@
       }
     ]
   },
+  "move.vine_snare_1": {
+    "subtitle": "subtitles.wildarts.vine_snare",
+    "sounds": [
+      {
+        "name": "minecraft:block.roots.break",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.7
+      }
+    ]
+  },
+  "move.vine_snare_2": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker_fangs.attack",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1.4
+      }
+    ]
+  },
   "move.scroll_open_1": {
     "subtitle": "subtitles.wildarts.scroll_open",
     "sounds": [
