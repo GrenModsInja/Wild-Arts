@@ -2,6 +2,7 @@ package wildarts.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.world.InteractionHand;
@@ -17,6 +18,8 @@ import wildarts.PlayerMoves;
 import wildarts.client.GuideScreen;
 import wildarts.client.MoveScreen;
 import wildarts.client.WildArtsClient;
+import wildarts.move.Combo;
+import wildarts.move.Marks;
 import wildarts.move.Matchup;
 import wildarts.move.Move;
 import wildarts.move.Moves;
@@ -35,6 +38,7 @@ public class ComboTest extends MoveTest {
 			deepFreeze();
 			shatter();
 			wildfire();
+			overgrowth();
 			luckyEffects();
 			guide();
 		}
@@ -133,6 +137,15 @@ public class ComboTest extends MoveTest {
 		context.waitTicks(4);
 		near(100 - targetHealth(), 9, "Arc Bolt in the rain");
 		clear();
+
+		// Vines can't reach a wet mob high in the air, so the hint must not promise a combo.
+		summon("ravager", "~", "~4");
+		check(ready(Moves.VINE_SNARE) == Combo.OVERGROWTH, "No Overgrowth in the rain");
+		clear();
+		command("execute at @p run summon minecraft:ravager ~ ~5 ~4 {NoAI:1b,NoGravity:1b,Tags:[\"target\"]}");
+		context.waitTicks(6);
+		check(ready(Moves.VINE_SNARE) == null, "Overgrowth on a mob in the air");
+		clear();
 		command("weather clear");
 		context.waitTicks(130);
 	}
@@ -195,6 +208,47 @@ public class ComboTest extends MoveTest {
 		command("kill @e[tag=bystander]");
 		clear();
 		command("tp @p ~ ~ ~ 0 0");
+	}
+
+	/** Vines hold a dry mob for 3 seconds and a soaked one for 5, for the same damage. */
+	private void overgrowth() {
+		equip(Moves.VINE_SNARE);
+		summon("warden", "~", "~4");
+		float before = targetHealth();
+		use();
+		context.waitTicks(4);
+		near(before - targetHealth(), 3, "Vine Snare on a dry target");
+		check(target(Marks::isSnared), "Vine Snare did not hold a dry target");
+		context.waitTicks(62);
+		check(!target(Marks::isSnared) && slowness() == -1, "A dry target was held too long");
+		clear();
+
+		equip(Moves.TIDE_SHURIKEN, Moves.VINE_SNARE);
+		summon("warden", "~", "~4");
+		before = targetHealth();
+		use();
+		context.waitTicks(8);
+		next();
+		check(ready(Moves.VINE_SNARE) == Combo.OVERGROWTH, "No Overgrowth on a soaked target");
+		use();
+		context.waitTicks(4);
+		context.takeScreenshot("overgrowth");
+		near(before - targetHealth(), 9 + 3, "Tide Shuriken, then Vine Snare");
+		context.waitTicks(86);
+		check(target(Marks::isSnared) && slowness() == 9, "A soaked target got out early");
+		context.waitTicks(16);
+		check(!target(Marks::isSnared) && slowness() == -1, "A soaked target was held too long");
+		clear();
+	}
+
+	/** The combo this move would finish. The server and the player's game have to agree, or the hints would be wrong. */
+	private Combo ready(Move move) {
+		Combo server = target(entity -> Combo.ready(move, entity));
+		Combo client = context.computeOnClient(minecraft -> minecraft.level.getEntitiesOfClass(LivingEntity.class,
+			minecraft.player.getBoundingBox().inflate(12), entity -> entity != minecraft.player).stream()
+			.map(entity -> Combo.ready(move, entity)).filter(Objects::nonNull).findFirst().orElse(null));
+		check(server == client, "The server says " + server + " and the player's game says " + client);
+		return server;
 	}
 
 	private void luckyEffects() {

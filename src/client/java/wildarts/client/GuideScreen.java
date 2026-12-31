@@ -85,7 +85,7 @@ public class GuideScreen extends Screen {
 
 	private void text(GuiGraphicsExtractor graphics, Component name, Component description, int x, int middle, int color) {
 		List<FormattedCharSequence> lines = font.split(description, left() + panelWidth() - x - 8);
-		int y = middle - (lines.size() + 1) * 5 + 1;
+		int y = middle - (lines.size() + 1) * 5 + 2;
 		graphics.text(font, name, x, y, 0xFF000000 | color);
 		for (FormattedCharSequence line : lines) {
 			y += 10;

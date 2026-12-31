@@ -23,20 +23,20 @@ final class Hits {
 			callOut(attacker, matchup.id());
 			return false;
 		}
-		// Freezing adds no damage, so Rime Shard handles that combo itself.
+		// Rime Shard also freezes targets it did not hit, so it handles that combo itself.
 		Combo combo = Combo.ready(move, target);
-		boolean harder = combo != null && combo != Combo.FREEZE;
-		if (harder) {
+		boolean finishes = combo != null && combo != Combo.FREEZE;
+		if (finishes) {
 			// The first move's hit may have been a moment ago. Its brief protection should not spoil the combo.
 			target.damageCooldownTime = 0;
 		}
-		if (!target.hurtServer(level, source, damage * matchup.multiplier() * (harder ? Combo.DAMAGE : 1))) {
+		if (!target.hurtServer(level, source, damage * matchup.multiplier() * (finishes ? combo.damage(target) : 1))) {
 			return false;
 		}
 		if (matchup != Matchup.NORMAL) {
 			callOut(attacker, matchup.id());
 		}
-		if (harder) {
+		if (finishes) {
 			celebrate(level, attacker, target, combo);
 		}
 		return true;

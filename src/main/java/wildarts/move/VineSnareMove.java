@@ -17,10 +17,12 @@ import wildarts.MoveSound;
 
 /** Sends vines along the ground that hold the target the player looks at. Level 5 also holds two more nearby. */
 public class VineSnareMove extends Move {
-	private static final double RANGE = 14;
+	static final double RANGE = 14;
 	private static final double SPREAD_RADIUS = 4;
 	private static final int SPREAD = 2;
 	private static final int HOLD_TICKS = 60;
+	/** On mobs that were wet. */
+	private static final int OVERGROWTH_TICKS = 100;
 	private static final int HOLD_PLAYER_TICKS = 20;
 	/** Enough Slowness to stop walking completely. */
 	private static final int HOLD_LEVEL = 9;
@@ -58,24 +60,25 @@ public class VineSnareMove extends Move {
 
 	private static void snare(ServerLevel level, ServerPlayer player, Vec3 from, LivingEntity target, float damage) {
 		MoveEffect.line(level, MoveEffect.Kind.VINES, from, target.position());
+		boolean overgrowth = Combo.ready(Moves.VINE_SNARE, target) == Combo.OVERGROWTH;
 		Hits.hurt(level, player, target, Moves.VINE_SNARE, damage, level.damageSources().playerAttack(player));
-		if (target.isAlive() && canReach(level, target)) {
-			hold(player, target);
+		if (target.isAlive() && canReach(target)) {
+			hold(player, target, overgrowth ? OVERGROWTH_TICKS : HOLD_TICKS);
 		}
 	}
 
 	/** Vines grow from the ground or through water, so they can't hold something flying above them. */
-	private static boolean canReach(ServerLevel level, LivingEntity target) {
-		return target.isInWater() || !level.noCollision(target, target.getBoundingBox().expandTowards(0, -REACH_UP, 0));
+	static boolean canReach(LivingEntity target) {
+		return target.isInWater() || !target.level().noCollision(target, target.getBoundingBox().expandTowards(0, -REACH_UP, 0));
 	}
 
 	/** Players get out sooner, and can't be held if a move just held them. */
-	private static void hold(ServerPlayer player, LivingEntity target) {
+	private static void hold(ServerPlayer player, LivingEntity target, int mobTicks) {
 		boolean isPlayer = target instanceof Player;
 		if (isPlayer && !Marks.canSnare(target)) {
 			return;
 		}
-		int ticks = isPlayer ? HOLD_PLAYER_TICKS : HOLD_TICKS;
+		int ticks = isPlayer ? HOLD_PLAYER_TICKS : mobTicks;
 		if (!target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, HOLD_LEVEL), player)) {
 			return;
 		}
