@@ -8,6 +8,7 @@ import wildarts.PlayerMoves;
 import wildarts.ScrollLoot;
 import wildarts.ServerSettings;
 import wildarts.ServerSettings.MoveSettings;
+import wildarts.move.Marks;
 import wildarts.move.Move;
 import wildarts.move.Moves;
 import java.util.List;
@@ -38,6 +39,7 @@ public class LootAndElementsTest extends MoveTest {
 			cinderBurstBurnsButNotBlazes();
 			rimeShardSlowsAGroup();
 			arcBoltJumps();
+			vineSnareHolds();
 			turnedOffMovesCantBeFound();
 			dropRateChangesLoot();
 		}
@@ -89,6 +91,44 @@ public class LootAndElementsTest extends MoveTest {
 		check(count(husk -> husk.getHealth() < 20) == 3, "The bolt should hurt all three husks");
 		check(count(husk -> husk.getHealth() < 16) == 1, "The first husk should take the most damage");
 		command("kill @e[tag=target]");
+	}
+
+	/** A zombie that wants to reach the player can't move for three seconds, and then it can. One flying high up is only hurt. */
+	private void vineSnareHolds() {
+		command("time set midnight");
+		context.waitTicks(20);
+		equipFirst(Moves.VINE_SNARE);
+		command("execute at @p run summon minecraft:zombie ~ ~ ~8 {Tags:[\"target\"],Rotation:[180f,0f]}");
+		context.waitTicks(10);
+		double held = targetZ();
+		press(InputConstants.KEY_V);
+		context.waitTicks(10);
+		check(count(Marks::isSnared) == 1, "The vines missed the zombie");
+		check(targetHealth() < 20, "The vines did not hurt the zombie");
+		context.takeScreenshot("vine_snare");
+		context.waitTicks(42);
+		check(Math.abs(targetZ() - held) < 0.5, "The zombie moved " + Math.abs(targetZ() - held) + " blocks while it was held");
+		context.waitTicks(40);
+		check(count(Marks::isSnared) == 0, "The vines never let go");
+		check(Math.abs(targetZ() - held) > 1, "The zombie did not walk on after the vines let go");
+		command("kill @e[tag=target]");
+		context.waitTicks(100);
+
+		command("execute at @p run summon minecraft:husk ~ ~4 ~5 {NoAI:1b,NoGravity:1b,Tags:[\"target\"]}");
+		command("execute as @p at @s run tp @s ~ ~ ~ 0 -40");
+		context.waitTicks(8);
+		press(InputConstants.KEY_V);
+		context.waitTicks(5);
+		check(targetHealth() < 20 && count(Marks::isSnared) == 0, "Vines held something high in the air, or missed it");
+		command("kill @e[tag=target]");
+		command("execute as @p at @s run tp @s ~ ~ ~ 0 0");
+		command("time set day");
+		context.waitTicks(25);
+	}
+
+	private double targetZ() {
+		return server(player -> player.level().getEntitiesOfClass(LivingEntity.class,
+			new AABB(player.blockPosition()).inflate(30), entity -> entity.entityTags().contains("target")).getFirst().getZ());
 	}
 
 	private void cinderBurstBurnsButNotBlazes() {

@@ -28,7 +28,9 @@ public record MoveEffect(Kind kind, int entity, Vec3 from, Vec3 to, float size) 
 		SPLASH,
 		EMBERS,
 		/** Size is how far the ice reaches. */
-		ICE
+		ICE,
+		/** Vines along the ground between two points. */
+		VINES
 	}
 
 	public static final Type<MoveEffect> TYPE = new Type<>(WildArts.id("effect"));

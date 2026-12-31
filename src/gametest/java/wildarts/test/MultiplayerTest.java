@@ -49,6 +49,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 	private static final String FROZEN_FIRST = "haste";
 	private static final String ARC_ONLY = "night_vision";
 	private static final String PVP_OFF = "dolphins_grace";
+	private static final String SNARED = "slow_falling";
 	private final List<String> problems = new ArrayList<>();
 	private ClientGameTestContext context;
 
@@ -128,7 +129,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 		}
 		System.out.println("MULTI the server's star costs are used");
 
-		for (Move move : List.of(Moves.TIDE_SHURIKEN, Moves.QUAKE_STOMP, Moves.CINDER_BURST, Moves.RIME_SHARD, Moves.ARC_BOLT)) {
+		for (Move move : List.of(Moves.TIDE_SHURIKEN, Moves.QUAKE_STOMP, Moves.CINDER_BURST, Moves.RIME_SHARD, Moves.ARC_BOLT, Moves.VINE_SNARE)) {
 			float health = attackBob(move);
 			check(health < 20, move.id() + " did not hurt Bob");
 			check(move != Moves.QUAKE_STOMP || health == 17, "Quake Stomp ignored the server's damage: Bob has " + health);
@@ -138,7 +139,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 		// Changing moves right after a hit must be refused by the server.
 		context.runOnClient(minecraft -> ClientPlayNetworking.send(new EquipMove(0, "gale_dash")));
 		context.waitTicks(15);
-		check(moves().slots().getFirst().equals("arc_bolt"), "The server let Alice change moves during a fight");
+		check(moves().slots().getFirst().equals("vine_snare"), "The server let Alice change moves during a fight");
 
 		equip(Moves.GALE_DASH);
 		facePlayers();
@@ -150,7 +151,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 		check(z > -6, "The dash did not work on a server: z is " + z);
 
 		command("gamerule minecraft:pvp false");
-		for (Move move : List.of(Moves.TIDE_SHURIKEN, Moves.QUAKE_STOMP, Moves.CINDER_BURST, Moves.RIME_SHARD, Moves.ARC_BOLT)) {
+		for (Move move : List.of(Moves.TIDE_SHURIKEN, Moves.QUAKE_STOMP, Moves.CINDER_BURST, Moves.RIME_SHARD, Moves.ARC_BOLT, Moves.VINE_SNARE)) {
 			float health = attackBob(move);
 			check(health == 20, move.id() + " hurt Bob with PvP off");
 			check(context.computeOnClient(minecraft -> !bob(minecraft).isOnFire()), move.id() + " burned Bob with PvP off");
@@ -180,6 +181,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 		Freezes pvpOff = new Freezes();
 		Freezes frozenFirst = new Freezes();
 		Freezes arcOnly = new Freezes();
+		Freezes snared = new Freezes();
 		for (int tick = 0; !context.computeOnClient(minecraft -> minecraft.player.hasEffect(MobEffects.GLOWING)); tick++) {
 			check(tick < 9000, "Alice never finished");
 			boolean learn = context.computeOnClient(minecraft -> {
@@ -196,6 +198,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 			pvpOff.watch(PVP_OFF);
 			frozenFirst.watch(FROZEN_FIRST);
 			arcOnly.watch(ARC_ONLY);
+			snared.watch(SNARED);
 			if (learn) {
 				context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
 			}
@@ -209,6 +212,9 @@ public class MultiplayerTest implements FabricClientGameTest {
 				+ " ticks, longest slowness " + rain.slowed);
 			expect(frozenFirst.count == 1 && frozenFirst.paralyzed == 0, "Bob was paralyzed right after a freeze");
 			expect(arcOnly.paralyzed > 15 && arcOnly.paralyzed <= 21, "Arc Bolt paralyzed Bob for " + arcOnly.paralyzed + " ticks");
+			System.out.println("MULTI vines: " + snared + ", then paralyzed for " + snared.paralyzed);
+			expect(snared.count == 1 && snared.longest > 15 && snared.longest <= 22 && snared.moved < 1.5, "Vine Snare on a walking player: " + snared);
+			expect(snared.paralyzed == 0, "Bob was paralyzed right after a snare");
 			expect(rain.slowed > 30 && rain.slowed <= 40, "Rime Shard slowed Bob for " + rain.slowed + " ticks");
 			checkFreezes(walking, jumping, rain, pvpOff);
 			return;
@@ -283,6 +289,12 @@ public class MultiplayerTest implements FabricClientGameTest {
 		command("effect give Bob " + ARC_ONLY + " 8");
 		context.getInput().pressKey(InputConstants.KEY_V);
 		context.waitTicks(30);
+
+		// Long enough that Bob could be held again. After the vines, Arc Bolt can't paralyze him.
+		context.waitTicks(100);
+		comboOnBob(Moves.VINE_SNARE, Moves.ARC_BOLT, 10, SNARED);
+		// Stops Bob before he walks off the edge.
+		command("effect clear Bob");
 		equip(Moves.RIME_SHARD);
 
 		command("gamerule minecraft:pvp false");
@@ -389,7 +401,7 @@ public class MultiplayerTest implements FabricClientGameTest {
 				return new boolean[] {active};
 			});
 			// Bob tries to get away while the signal is on.
-			if (signal.equals(WALK) || signal.equals(JUMP)) {
+			if (signal.equals(WALK) || signal.equals(SNARED) || signal.equals(JUMP)) {
 				if (now[0] != trying) {
 					trying = now[0];
 					hold(InputConstants.KEY_W, trying);

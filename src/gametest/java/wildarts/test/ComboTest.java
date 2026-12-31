@@ -65,6 +65,8 @@ public class ComboTest extends MoveTest {
 		matchup(Moves.ARC_BOLT, "creeper", Matchup.RESISTED);
 		matchup(Moves.QUAKE_STOMP, "skeleton", Matchup.STRONG);
 		matchup(Moves.QUAKE_STOMP, "slime", Matchup.RESISTED);
+		matchup(Moves.VINE_SNARE, "ravager", Matchup.STRONG);
+		matchup(Moves.VINE_SNARE, "bogged", Matchup.RESISTED);
 		matchup(Moves.GALE_DASH, "blaze", Matchup.NORMAL);
 
 		equip(Moves.ARC_BOLT);
@@ -78,11 +80,15 @@ public class ComboTest extends MoveTest {
 
 		equip(Moves.RIME_SHARD);
 		summon("polar_bear", "~", "~4");
+		// A level throw only skims the top of a polar bear, and sometimes misses it.
+		command("tp @p ~ ~ ~ 0 10");
+		context.waitTicks(2);
 		context.takeScreenshot("aim_weak");
 		float before = targetHealth();
 		use();
 		context.waitTicks(8);
 		near(before - targetHealth(), 2.5F, "Rime Shard on a polar bear");
+		command("tp @p ~ ~ ~ 0 0");
 		clear();
 	}
 

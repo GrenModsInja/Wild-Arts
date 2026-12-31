@@ -23,6 +23,9 @@ You can change the keys in Controls.
 | Cinder Burst | Fires three shots in a row that set targets on fire; not underwater | 5 s | paper, 2 blaze rods, ghast tear |
 | Rime Shard | Throws an ice shard that shatters, slowing and frosting everything near it | 5 s | paper, diamond, 2 blue ice |
 | Arc Bolt | Instantly zaps what you look at, then jumps to two more nearby | 6 s | paper, echo shard, 2 lightning rods |
+| Vine Snare | Sends vines along the ground that hold what you look at for 3 seconds. Players break free after 1, then can't be held again for 5 | 8 s | paper, spore blossom, 2 slimeballs, vines |
+
+Vine Snare grows from the ground, so it hurts things flying high above it but can't hold them.
 
 ## Stars
 
@@ -36,7 +39,7 @@ Use more scrolls of a move you know to give it stars, up to five. Mastering a mo
 | 5 | 16 more | Something special |
 
 At five stars, Tide Shuriken throws five stars, Gale Dash goes much farther, Quake Stomp reaches 6.5 blocks instead of 4.5,
-Cinder Burst fires five shots, Rime Shard slows a bigger area for longer, and Arc Bolt jumps to four more targets.
+Cinder Burst fires five shots, Rime Shard slows a bigger area for longer, Arc Bolt jumps to four more targets, and Vine Snare holds two more nearby.
 
 Server owners can change the costs. See [Server settings](#server-settings).
 
@@ -59,7 +62,7 @@ Some moves have a chance to do a little extra. Combos never depend on luck.
 
 | Move | Chance | What happens |
 |---|---|---|
-| Arc Bolt | 20% for each target | Paralyzed: almost too slow to walk for 1 second. A player can't be paralyzed again for 5 seconds, or right after being frozen |
+| Arc Bolt | 20% for each target | Paralyzed: almost too slow to walk for 1 second. A player can't be paralyzed again for 5 seconds, or right after being frozen or snared |
 | Quake Stomp | 20% for each target | Dazed: weaker melee attacks for 3 seconds |
 | Rime Shard | 50% on players, always on mobs | Slowed. On players it lasts half as long: 2 seconds, or 3 at five stars |
 
@@ -74,6 +77,7 @@ Strong moves do 50% more damage, and weak ones do half.
 | Cinder Burst | strays, spiders, polar bears, snow golems | water mobs; no effect on fireproof mobs |
 | Rime Shard | blazes, magma cubes, striders, hoglins, ghasts | strays, snow golems, polar bears |
 | Arc Bolt | water mobs, iron and copper golems | creepers, breezes |
+| Vine Snare | water mobs, ravagers | blazes, magma cubes, ghasts, striders, phantoms, bogged, creakings |
 
 Data packs can add mobs from other mods to the lists in `data/wildarts/tags/entity_type`.
 
@@ -113,7 +117,7 @@ move menu shows each player the server's numbers.
 | `damage` | Multiplies the damage of a move, from 0.1 to 100. 1 is normal, 0.5 is half and 2 is double. For `gale_dash` it changes the Wildfire combo |
 | `cooldown` | Multiplies the time before a move can be used again, from 0.1 to 100 |
 
-The file lists all six moves. Anything missing or wrong uses its normal value, and the log says what was wrong.
+The file lists all seven moves. Anything missing or wrong uses its normal value, and the log says what was wrong.
 
 ## Finding scrolls
 
@@ -128,6 +132,7 @@ Server owners can change how often scrolls are found. See [Server settings](#ser
 | Cinder Burst | nether fortress 20%, ruined portal 10% | blaze 5% (fires bursts of three) |
 | Rime Shard | igloo 35%, ancient city ice box 25%, snowy village house 8% | stray 5% (arrows slow you) |
 | Arc Bolt | woodland mansion 25%, ancient city 15%, end city 15% | guardian 5%, elder guardian 50% (lock on and zap from far away) |
+| Vine Snare | jungle temple 35%, trial chamber entrance 15% | bogged 5% (overgrown with moss) |
 
 The chances are listed in `ScrollLoot`.
 

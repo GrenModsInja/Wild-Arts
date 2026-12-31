@@ -57,7 +57,11 @@ public final class ScrollLoot {
 		chest(BuiltInLootTables.ANCIENT_CITY, Moves.ARC_BOLT, 0.15F),
 		chest(BuiltInLootTables.END_CITY_TREASURE, Moves.ARC_BOLT, 0.15F),
 		mob(EntityTypes.GUARDIAN, Moves.ARC_BOLT, 0.05F), // locks on and zaps from far away
-		mob(EntityTypes.ELDER_GUARDIAN, Moves.ARC_BOLT, 0.50F));
+		mob(EntityTypes.ELDER_GUARDIAN, Moves.ARC_BOLT, 0.50F),
+		// Overgrown places
+		chest(BuiltInLootTables.JUNGLE_TEMPLE, Moves.VINE_SNARE, 0.35F),
+		chest(BuiltInLootTables.TRIAL_CHAMBERS_ENTRANCE, Moves.VINE_SNARE, 0.15F),
+		mob(EntityTypes.BOGGED, Moves.VINE_SNARE, 0.05F)); // covered in moss, and its arrows weaken you
 
 	private ScrollLoot() {
 	}

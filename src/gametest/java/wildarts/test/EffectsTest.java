@@ -51,6 +51,7 @@ public class EffectsTest extends MoveTest {
 				flying(effects, Moves.CINDER_BURST, 2);
 				flying(effects, Moves.RIME_SHARD, 2);
 				ice(effects);
+				vines(effects);
 				dash(effects);
 			}
 			context.runOnClient(minecraft -> ClientSettings.setEffects(Effects.FULL));
@@ -157,6 +158,22 @@ public class EffectsTest extends MoveTest {
 		context.waitTicks(32);
 		picture(effects, "ice_broken");
 		check(context.computeOnClient(minecraft -> MoveEffects.iceBlocks()) == 0, "The ice did not break");
+		clear();
+	}
+
+	private void vines(Effects effects) {
+		equip(Moves.VINE_SNARE);
+		summon("ravager", 7);
+		press(InputConstants.KEY_V);
+		context.waitTicks(3);
+		picture(effects, "vines");
+		check(shapes() == 1, shapes() + " sets of vines at " + effects);
+		context.waitTicks(20);
+		picture(effects, "snared");
+		check(shapes() == 0, "The creeping vines did not end");
+		check(context.computeOnClient(minecraft -> MoveEffects.vineWraps()) == 1, "No vines around a snared target at " + effects);
+		context.waitTicks(45);
+		check(context.computeOnClient(minecraft -> MoveEffects.vineWraps()) == 0, "The vines stayed around the target");
 		clear();
 	}
 
