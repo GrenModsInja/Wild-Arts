@@ -43,7 +43,7 @@ Use more scrolls of a move you know to give it stars, up to five. Mastering a mo
 | 5 | 16 more | Something special |
 
 At five stars, Tide Shuriken throws five stars, Gale Dash goes much farther, Quake Stomp reaches 6.5 blocks instead of 4.5,
-Cinder Burst fires five shots, Rime Shard slows a bigger area for longer, Arc Bolt jumps to four more targets, Vine Snare holds two more nearby,
+Cinder Burst fires four shots, Rime Shard slows a bigger area for longer, Arc Bolt jumps to four more targets, Vine Snare holds two more nearby,
 and Shadow Step makes you invisible for 3 seconds (armor still shows).
 
 Server owners can change the costs. See [Server settings](#server-settings).

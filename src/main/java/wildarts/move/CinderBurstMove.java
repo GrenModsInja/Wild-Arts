@@ -8,10 +8,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 
-/** Fires three cinders (five at level 5) one after another, like a blaze. Each one goes where the player is looking by then. */
+/** Fires three cinders (four at level 5) one after another, like a blaze. Each one goes where the player is looking by then. */
 public class CinderBurstMove extends Move {
 	private static final int SHOTS = 3;
-	private static final int SHOTS_MAX = 5;
+	private static final int SHOTS_MAX = 4;
 	private static final int TICKS_BETWEEN = 5;
 	private static final float SPEED = 1.8F;
 

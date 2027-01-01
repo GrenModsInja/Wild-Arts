@@ -24,7 +24,7 @@ public class VineSnareMove extends Move {
 	private static final int HOLD_TICKS = 60;
 	/** On mobs that were wet. */
 	private static final int OVERGROWTH_TICKS = 100;
-	/** Five shots, five ticks apart, and a little more for the last one to land. */
+	/** Long enough for every shot of a level 5 Cinder Burst to land. */
 	private static final int BURN_TICKS = 30;
 	private static final int HOLD_PLAYER_TICKS = 20;
 	/** Enough Slowness to stop walking completely. */
