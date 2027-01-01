@@ -52,6 +52,7 @@ public class EffectsTest extends MoveTest {
 				flying(effects, Moves.RIME_SHARD, 2);
 				ice(effects);
 				vines(effects);
+				shadow(effects);
 				dash(effects);
 			}
 			context.runOnClient(minecraft -> ClientSettings.setEffects(Effects.FULL));
@@ -174,6 +175,26 @@ public class EffectsTest extends MoveTest {
 		check(context.computeOnClient(minecraft -> MoveEffects.vineWraps()) == 1, "No vines around a snared target at " + effects);
 		context.waitTicks(45);
 		check(context.computeOnClient(minecraft -> MoveEffects.vineWraps()) == 0, "The vines stayed around the target");
+		clear();
+	}
+
+	private void shadow(Effects effects) {
+		Vec3 start = server(player -> player.position());
+		equip(Moves.SHADOW_STEP);
+		// It looks at the player, who comes out behind it and looks back along the shadow.
+		command("execute at @p run summon minecraft:husk ~ ~ ~8 {NoAI:1b,Rotation:[180f,0f],Tags:[\"target\"]}");
+		context.waitTicks(6);
+		camera(CameraType.THIRD_PERSON_BACK);
+		press(InputConstants.KEY_V);
+		context.waitTicks(2);
+		picture(effects, "shadow");
+		check(shapes() == 1, shapes() + " shadows at " + effects);
+		context.waitTicks(3);
+		picture(effects, "shadow_after");
+		context.waitTicks(12);
+		check(shapes() == 0, "The shadow did not end");
+		camera(CameraType.FIRST_PERSON);
+		server(player -> player.teleportTo(player.level(), start.x, start.y, start.z, java.util.Set.of(), 0, 0, true));
 		clear();
 	}
 

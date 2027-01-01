@@ -26,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import wildarts.ModContent;
 import wildarts.PlayerData;
 import wildarts.PlayerMoves;
@@ -56,6 +57,7 @@ public class LevelTest extends MoveTest {
 			arcJumpsToFour();
 			vinesHoldThree();
 			brushfireCountsFiveShots();
+			shadowHidesAtFive();
 			galeGoesFarther();
 			settingsChangeMoves();
 		}
@@ -189,6 +191,7 @@ public class LevelTest extends MoveTest {
 		check(craft("paper", "diamond", "blue_ice", "blue_ice").is(ModContent.scroll(Moves.RIME_SHARD)), "Rime recipe");
 		check(craft("paper", "echo_shard", "lightning_rod", "lightning_rod").is(ModContent.scroll(Moves.ARC_BOLT)), "Arc recipe");
 		check(craft("paper", "spore_blossom", "slime_ball", "slime_ball", "vine").is(ModContent.scroll(Moves.VINE_SNARE)), "Vine recipe");
+		check(craft("paper", "crying_obsidian", "ender_pearl", "ender_pearl", "phantom_membrane").is(ModContent.scroll(Moves.SHADOW_STEP)), "Shadow recipe");
 		check(craft("paper", "feather", "feather", "sugar", "sugar").isEmpty(), "The old, easy recipe still works");
 	}
 
@@ -371,6 +374,22 @@ public class LevelTest extends MoveTest {
 		// Up to two points are from the flames.
 		check(lost >= 18.75F && lost <= 20.75F, "Five shots of Brushfire did " + lost);
 		clear();
+	}
+
+	private void shadowHidesAtFive() {
+		Vec3 start = server(player -> player.position());
+		for (int level : new int[] {1, 3, 5}) {
+			equip(Moves.SHADOW_STEP, level);
+			summon("iron_golem", "~", "~5");
+			press(InputConstants.KEY_V);
+			context.waitTicks(5);
+			check(100 - targetHealth() == (level == 1 ? 5 : 6), "Shadow Step did " + (100 - targetHealth()) + " at " + level);
+			check(server(player -> player.hasEffect(MobEffects.INVISIBILITY)) == (level == 5), "Wrong hiding at " + level);
+			context.waitTicks(60);
+			check(server(player -> !player.hasEffect(MobEffects.INVISIBILITY)), "The player stayed hidden");
+			server(player -> player.teleportTo(player.level(), start.x, start.y, start.z, java.util.Set.of(), 0, 0, true));
+			clear();
+		}
 	}
 
 	private void galeGoesFarther() {

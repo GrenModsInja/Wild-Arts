@@ -61,7 +61,11 @@ public final class ScrollLoot {
 		// Overgrown places
 		chest(BuiltInLootTables.JUNGLE_TEMPLE, Moves.VINE_SNARE, 0.35F),
 		chest(BuiltInLootTables.TRIAL_CHAMBERS_ENTRANCE, Moves.VINE_SNARE, 0.15F),
-		mob(EntityTypes.BOGGED, Moves.VINE_SNARE, 0.05F)); // covered in moss, and its arrows weaken you
+		mob(EntityTypes.BOGGED, Moves.VINE_SNARE, 0.05F), // covered in moss, and its arrows weaken you
+		// Dark places
+		chest(BuiltInLootTables.STRONGHOLD_LIBRARY, Moves.SHADOW_STEP, 0.30F),
+		chest(BuiltInLootTables.ANCIENT_CITY, Moves.SHADOW_STEP, 0.10F),
+		mob(EntityTypes.ENDERMAN, Moves.SHADOW_STEP, 0.03F)); // vanishes, and comes out behind you
 
 	private ScrollLoot() {
 	}

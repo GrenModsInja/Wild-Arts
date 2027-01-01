@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * Minecraft's own sounds, so a resource pack can replace them.
  */
 public enum MoveSound {
-	TIDE_THROW, TIDE_SPLASH, GALE_DASH, QUAKE_STOMP, CINDER_SHOOT, CINDER_HIT, RIME_THROW, RIME_SHATTER, FREEZE, ARC_BOLT, VINE_SNARE, SCROLL_OPEN;
+	TIDE_THROW, TIDE_SPLASH, GALE_DASH, QUAKE_STOMP, CINDER_SHOOT, CINDER_HIT, RIME_THROW, RIME_SHATTER, FREEZE, ARC_BOLT, VINE_SNARE, SHADOW_STEP, SCROLL_OPEN;
 
 	private static final int LAYERS = 2;
 

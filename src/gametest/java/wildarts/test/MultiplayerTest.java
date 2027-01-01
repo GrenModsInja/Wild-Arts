@@ -129,17 +129,21 @@ public class MultiplayerTest implements FabricClientGameTest {
 		}
 		System.out.println("MULTI the server's star costs are used");
 
-		for (Move move : List.of(Moves.TIDE_SHURIKEN, Moves.QUAKE_STOMP, Moves.CINDER_BURST, Moves.RIME_SHARD, Moves.ARC_BOLT, Moves.VINE_SNARE)) {
+		for (Move move : List.of(Moves.TIDE_SHURIKEN, Moves.QUAKE_STOMP, Moves.CINDER_BURST, Moves.RIME_SHARD, Moves.ARC_BOLT, Moves.VINE_SNARE, Moves.SHADOW_STEP)) {
 			float health = attackBob(move);
 			check(health < 20, move.id() + " did not hurt Bob");
 			check(move != Moves.QUAKE_STOMP || health == 17, "Quake Stomp ignored the server's damage: Bob has " + health);
 			System.out.println("MULTI " + move.id() + " left Bob at " + health);
 		}
 
+		double behind = context.computeOnClient(minecraft -> minecraft.player.position().subtract(bob(minecraft).position()).dot(bob(minecraft).getLookAngle()));
+		check(behind < -1, "Alice did not come out behind Bob: " + behind);
+		System.out.println("MULTI Alice came out " + -behind + " blocks behind Bob");
+
 		// Changing moves right after a hit must be refused by the server.
 		context.runOnClient(minecraft -> ClientPlayNetworking.send(new EquipMove(0, "gale_dash")));
 		context.waitTicks(15);
-		check(moves().slots().getFirst().equals("vine_snare"), "The server let Alice change moves during a fight");
+		check(moves().slots().getFirst().equals("shadow_step"), "The server let Alice change moves during a fight");
 
 		equip(Moves.GALE_DASH);
 		facePlayers();
@@ -156,6 +160,15 @@ public class MultiplayerTest implements FabricClientGameTest {
 			check(health == 20, move.id() + " hurt Bob with PvP off");
 			check(context.computeOnClient(minecraft -> !bob(minecraft).isOnFire()), move.id() + " burned Bob with PvP off");
 		}
+		// There is no one it may hit, so it does nothing at all.
+		equip(Moves.SHADOW_STEP);
+		facePlayers();
+		context.waitTicks(10);
+		double stood = context.computeOnClient(minecraft -> minecraft.player.getZ());
+		context.getInput().pressKey(InputConstants.KEY_V);
+		context.waitTicks(15);
+		check(context.computeOnClient(minecraft -> bob(minecraft).getHealth() == 20 && Math.abs(minecraft.player.getZ() - stood) < 0.1
+			&& PlayerData.cooldownLeft(minecraft.player, Moves.SHADOW_STEP) == 0), "Shadow Step worked with PvP off");
 		System.out.println("MULTI PvP off is respected");
 
 		PlayerMoves before = moves();

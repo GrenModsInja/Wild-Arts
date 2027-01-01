@@ -84,8 +84,9 @@ public class MenuTest extends MoveTest {
 		context.takeScreenshot("small_scrolled");
 		click("Arc Bolt");
 		check(client().slots().contains("arc_bolt"), "Clicking a scrolled card did not equip it");
-		click("<");
-		click("<");
+		for (int i = 0; i < 3; i++) {
+			click("<");
+		}
 		context.waitTicks(10);
 		check(onScreen("Tide Shuriken"), "The arrow did not scroll back");
 
@@ -157,7 +158,7 @@ public class MenuTest extends MoveTest {
 		context.takeScreenshot("turned_off_menu");
 		long unknown = context.computeOnClient(minecraft -> minecraft.gui.screen().children().stream()
 			.filter(child -> child instanceof AbstractWidget widget && widget.getMessage().getString().equals("???")).count());
-		check(unknown == 2, "Only Rime Shard and Vine Snare should be left to find, but there are " + unknown);
+		check(unknown == 3, "Only Rime Shard, Vine Snare and Shadow Step should be left to find, but there are " + unknown);
 		click("Slot 2: Gale Dash");
 		click("Tide Shuriken");
 		context.runOnClient(minecraft -> ClientPlayNetworking.send(new EquipMove(1, "tide_shuriken")));
