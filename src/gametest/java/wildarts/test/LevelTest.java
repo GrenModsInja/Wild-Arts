@@ -55,6 +55,7 @@ public class LevelTest extends MoveTest {
 			rimeReachesFarther();
 			arcJumpsToFour();
 			vinesHoldThree();
+			brushfireCountsFiveShots();
 			galeGoesFarther();
 			settingsChangeMoves();
 		}
@@ -355,6 +356,21 @@ public class LevelTest extends MoveTest {
 			check(count(Marks::isSnared) == (level == 5 ? 3 : 1), "Wrong number of snared husks at " + level + ": " + count(Marks::isSnared));
 			clear();
 		}
+	}
+
+	private void brushfireCountsFiveShots() {
+		equip(Moves.VINE_SNARE, 1);
+		summon("ravager", "~", "~4");
+		press(InputConstants.KEY_V);
+		context.waitTicks(4);
+		equip(Moves.CINDER_BURST, 5);
+		float before = targetHealth();
+		press(InputConstants.KEY_V);
+		context.waitTicks(28);
+		float lost = before - targetHealth();
+		// Up to two points are from the flames.
+		check(lost >= 18.75F && lost <= 20.75F, "Five shots of Brushfire did " + lost);
+		clear();
 	}
 
 	private void galeGoesFarther() {

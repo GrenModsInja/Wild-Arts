@@ -22,7 +22,11 @@ public record Combo(String id, Move first, Move second, Predicate<LivingEntity> 
 	public static final Combo OVERGROWTH = new Combo("overgrowth", Moves.TIDE_SHURIKEN, Moves.VINE_SNARE,
 		target -> Marks.isWet(target) && VineSnareMove.canReach(target), VineSnareMove.RANGE);
 
-	public static final List<Combo> ALL = List.of(SURGE, FREEZE, SHATTER, WILDFIRE, OVERGROWTH);
+	/** Hits harder, but burns the vines away. Fire does nothing to fireproof targets, or to the vines on them. */
+	public static final Combo BRUSHFIRE = new Combo("brushfire", Moves.VINE_SNARE, Moves.CINDER_BURST,
+		target -> Marks.isSnared(target) && Matchup.of(Moves.CINDER_BURST, target) != Matchup.NO_EFFECT, ANY_REACH);
+
+	public static final List<Combo> ALL = List.of(SURGE, FREEZE, SHATTER, WILDFIRE, OVERGROWTH, BRUSHFIRE);
 
 	/** The combo this move would finish on this target right now, or null. */
 	public static Combo ready(Move move, LivingEntity target) {

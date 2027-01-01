@@ -54,6 +54,7 @@ One move sets a target up, and a second one finishes the combo.
 | Shatter | Rime Shard, then Quake Stomp | 50% more damage to frosted targets |
 | Wildfire | Cinder Burst, then Gale Dash | Hurts burning targets within 7 blocks and spreads their fire |
 | Overgrowth | Tide Shuriken, then Vine Snare | Holds soaked mobs for 5 seconds instead of 3. Soaked players take 50% more damage instead |
+| Brushfire | Vine Snare, then Cinder Burst | 50% more damage to snared targets, but the vines burn away and let go early |
 
 Water and rain soak targets too.
 

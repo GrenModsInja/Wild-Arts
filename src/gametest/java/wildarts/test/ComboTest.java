@@ -39,6 +39,7 @@ public class ComboTest extends MoveTest {
 			shatter();
 			wildfire();
 			overgrowth();
+			brushfire();
 			luckyEffects();
 			guide();
 		}
@@ -238,6 +239,44 @@ public class ComboTest extends MoveTest {
 		check(target(Marks::isSnared) && slowness() == 9, "A soaked target got out early");
 		context.waitTicks(16);
 		check(!target(Marks::isSnared) && slowness() == -1, "A soaked target was held too long");
+		clear();
+	}
+
+	/** Fire hurts a snared mob more, and frees it early. That also works on vines that Tide Shuriken made stronger. */
+	private void brushfire() {
+		for (boolean soaked : new boolean[] {false, true}) {
+			equip(Moves.VINE_SNARE, Moves.CINDER_BURST, Moves.TIDE_SHURIKEN);
+			summon("ravager", "~", "~4");
+			check(ready(Moves.CINDER_BURST) == null, "Brushfire without vines");
+			if (soaked) {
+				context.runOnClient(minecraft -> WildArtsClient.selectedSlot = 2);
+				use();
+				context.waitTicks(8);
+				context.runOnClient(minecraft -> WildArtsClient.selectedSlot = 0);
+			}
+			use();
+			context.waitTicks(4);
+			next();
+			check(ready(Moves.CINDER_BURST) == Combo.BRUSHFIRE, "No Brushfire on a snared target");
+			float before = targetHealth();
+			use();
+			context.waitTicks(17);
+			context.takeScreenshot(soaked ? "brushfire_soaked" : "brushfire");
+			float lost = before - targetHealth();
+			System.out.println("COMBO Brushfire did " + lost);
+			// Three shots, and up to one point from the flames.
+			check(lost >= 9 && lost <= 10, "Brushfire did " + lost);
+			check(target(Marks::isSnared), "The vines burned away too soon");
+			context.waitTicks(20);
+			check(!target(Marks::isSnared) && slowness() == -1, "The vines did not burn away");
+			clear();
+		}
+
+		equip(Moves.VINE_SNARE, Moves.CINDER_BURST);
+		summon("warden", "~", "~4");
+		use();
+		context.waitTicks(4);
+		check(target(Marks::isSnared) && ready(Moves.CINDER_BURST) == null, "Brushfire on a fireproof target");
 		clear();
 	}
 
