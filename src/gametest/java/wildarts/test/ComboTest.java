@@ -72,6 +72,8 @@ public class ComboTest extends MoveTest {
 		matchup(Moves.QUAKE_STOMP, "slime", Matchup.RESISTED);
 		matchup(Moves.VINE_SNARE, "ravager", Matchup.STRONG);
 		matchup(Moves.VINE_SNARE, "bogged", Matchup.RESISTED);
+		matchup(Moves.SHADOW_STEP, "witch", Matchup.STRONG);
+		matchup(Moves.SHADOW_STEP, "enderman", Matchup.RESISTED);
 		matchup(Moves.GALE_DASH, "blaze", Matchup.NORMAL);
 
 		equip(Moves.ARC_BOLT);

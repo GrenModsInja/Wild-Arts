@@ -1,0 +1,18 @@
+{
+  "fabric:load_conditions": {
+    "condition": "wildarts:move_enabled",
+    "move": "shadow_step"
+  },
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:crying_obsidian",
+    "minecraft:ender_pearl",
+    "minecraft:ender_pearl",
+    "minecraft:phantom_membrane"
+  ],
+  "result": {
+    "id": "wildarts:shadow_step_scroll"
+  }
+}

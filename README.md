@@ -24,8 +24,12 @@ You can change the keys in Controls.
 | Rime Shard | Throws an ice shard that shatters, slowing and frosting everything near it | 5 s | paper, diamond, 2 blue ice |
 | Arc Bolt | Instantly zaps what you look at, then jumps to two more nearby | 6 s | paper, echo shard, 2 lightning rods |
 | Vine Snare | Sends vines along the ground that hold what you look at for 3 seconds. Players break free after 1, then can't be held again for 5 | 8 s | paper, spore blossom, 2 slimeballs, vines |
+| Shadow Step | Vanishes, then comes out behind what you look at, up to 12 blocks away, and strikes it | 7 s | paper, crying obsidian, 2 ender pearls, phantom membrane |
 
 Vine Snare grows from the ground, so it hurts things flying high above it but can't hold them.
+
+Shadow Step never takes you into walls, lava or fire, or off a cliff. If there's no safe place behind the target, it tries beside it.
+If that doesn't work either, or you aren't looking at anyone, nothing happens and there's no cooldown.
 
 ## Stars
 
@@ -39,7 +43,8 @@ Use more scrolls of a move you know to give it stars, up to five. Mastering a mo
 | 5 | 16 more | Something special |
 
 At five stars, Tide Shuriken throws five stars, Gale Dash goes much farther, Quake Stomp reaches 6.5 blocks instead of 4.5,
-Cinder Burst fires five shots, Rime Shard slows a bigger area for longer, Arc Bolt jumps to four more targets, and Vine Snare holds two more nearby.
+Cinder Burst fires five shots, Rime Shard slows a bigger area for longer, Arc Bolt jumps to four more targets, Vine Snare holds two more nearby,
+and Shadow Step makes you invisible for 3 seconds (armor still shows).
 
 Server owners can change the costs. See [Server settings](#server-settings).
 
@@ -80,6 +85,7 @@ Strong moves do 50% more damage, and weak ones do half.
 | Rime Shard | blazes, magma cubes, striders, hoglins, ghasts | strays, snow golems, polar bears |
 | Arc Bolt | water mobs, iron and copper golems | creepers, breezes |
 | Vine Snare | water mobs, ravagers | blazes, magma cubes, ghasts, striders, phantoms, bogged, creakings |
+| Shadow Step | witches, pillagers, evokers, illusioners, vexes | endermen, endermites, shulkers, wardens |
 
 Data packs can add mobs from other mods to the lists in `data/wildarts/tags/entity_type`.
 
@@ -119,7 +125,7 @@ move menu shows each player the server's numbers.
 | `damage` | Multiplies the damage of a move, from 0.1 to 100. 1 is normal, 0.5 is half and 2 is double. For `gale_dash` it changes the Wildfire combo |
 | `cooldown` | Multiplies the time before a move can be used again, from 0.1 to 100 |
 
-The file lists all seven moves. Anything missing or wrong uses its normal value, and the log says what was wrong.
+The file lists all eight moves. Anything missing or wrong uses its normal value, and the log says what was wrong.
 
 ## Finding scrolls
 
@@ -135,6 +141,7 @@ Server owners can change how often scrolls are found. See [Server settings](#ser
 | Rime Shard | igloo 35%, ancient city ice box 25%, snowy village house 8% | stray 5% (arrows slow you) |
 | Arc Bolt | woodland mansion 25%, ancient city 15%, end city 15% | guardian 5%, elder guardian 50% (lock on and zap from far away) |
 | Vine Snare | jungle temple 35%, trial chamber entrance 15% | bogged 5% (overgrown with moss) |
+| Shadow Step | stronghold library 30%, ancient city 10% | enderman 3% (vanishes, and comes out behind you) |
 
 The chances are listed in `ScrollLoot`.
 

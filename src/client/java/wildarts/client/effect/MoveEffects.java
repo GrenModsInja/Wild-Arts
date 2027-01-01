@@ -59,6 +59,7 @@ public final class MoveEffects {
 			case EMBERS -> embers(effect.from());
 			case ICE -> ice(effect.from(), effect.size());
 			case VINES -> vines(effect.from(), effect.to());
+			case SHADOW -> shadow(effect.from(), effect.to());
 		}
 	}
 
@@ -205,6 +206,26 @@ public final class MoveEffects {
 			scatter(moss, from.lerp(to, ahead / from.distanceTo(to)).add(0, 0.2, 0), 4, 0.2, 0.02);
 		}
 		burst(moss, to.add(0, 0.3, 0), 30, 0.2);
+	}
+
+	private static void shadow(Vec3 from, Vec3 to) {
+		int streaks = switch (ClientSettings.effects()) {
+			case FULL -> 9;
+			case REDUCED -> 5;
+			case MINIMAL -> 3;
+		};
+		SHAPES.add(new ShadowStreak(from, to, streaks, level.getRandom()));
+		Vec3 middle = from.add(0, 0.9, 0);
+		scatter(new DustParticleOptions(0x4A1787, 1.6F), middle, 30, 0.35, 0);
+		scatter(ParticleTypes.LARGE_SMOKE, middle, 14, 0.3, 0.02);
+		scatter(ParticleTypes.REVERSE_PORTAL, middle, 30, 0.3, 0.08);
+		// The player who comes out there would see nothing else.
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.options.getCameraType().isFirstPerson() && minecraft.player.position().distanceTo(to) < 2) {
+			return;
+		}
+		scatter(ParticleTypes.REVERSE_PORTAL, to.add(0, 0.2, 0), 20, 0.3, 0.05);
+		scatter(new DustParticleOptions(0x4A1787, 1.2F), to.add(0, 0.2, 0), 12, 0.35, 0);
 	}
 
 	// Particles

@@ -72,6 +72,11 @@ public class NormalWorldTest extends MoveTest {
 			fight(Moves.VINE_SNARE, "pillager", 6, 0);
 			check(hurt() == 1 && count(MobEffects.SLOWNESS) == 1, "Vine Snare missed on natural ground");
 
+			go(Level.OVERWORLD, "plains", 13500);
+			var before = server(player -> player.position());
+			fight(Moves.SHADOW_STEP, "witch", 5, 0);
+			check(hurt() == 1 && server(player -> player.position().distanceTo(before)) > 5, "Shadow Step missed on natural ground");
+
 			go(Level.NETHER, "nether_wastes", 6000);
 			fight(Moves.CINDER_BURST, "hoglin", 7, 0);
 			check(hurt() == 1, "Cinder Burst missed in the Nether");

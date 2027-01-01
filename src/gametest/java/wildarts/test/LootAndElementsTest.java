@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTab;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** Recipes, drop rates, and the fire, ice and lightning moves. */
 public class LootAndElementsTest extends MoveTest {
@@ -40,6 +42,8 @@ public class LootAndElementsTest extends MoveTest {
 			rimeShardSlowsAGroup();
 			arcBoltJumps();
 			vineSnareHolds();
+			shadowStepLandsBehind();
+			shadowStepStaysSafe();
 			turnedOffMovesCantBeFound();
 			dropRateChangesLoot();
 		}
@@ -124,6 +128,103 @@ public class LootAndElementsTest extends MoveTest {
 		command("execute as @p at @s run tp @s ~ ~ ~ 0 0");
 		command("time set day");
 		context.waitTicks(25);
+	}
+
+	/** Comes out at its back, facing it, and hits it once. */
+	private void shadowStepLandsBehind() {
+		equipFirst(Moves.SHADOW_STEP);
+		Vec3 start = server(player -> player.position());
+		Vec3 landed = stepBehind(start, () -> context.takeScreenshot("shadow_step"));
+		check(landed.z > 7 && landed.z < 7.6 && Math.abs(landed.x) < 0.1 && Math.abs(landed.y) < 0.1, "Landed at " + landed);
+		check(server(player -> Math.abs(Mth.wrapDegrees(player.getYRot() - 180)) < 2), "The player does not face the target");
+		// Five, less the armor of a husk.
+		check(targetHealth() < 15.6 && targetHealth() >= 15, "Shadow Step left the husk at " + targetHealth());
+		check(server(player -> !player.hasEffect(MobEffects.INVISIBILITY)), "One star should not hide the player");
+		command("kill @e[tag=target]");
+
+		// With no one there, nothing happens, and there is nothing to wait for.
+		goTo(start);
+		check(!steps(), "Shadow Step worked with no target");
+	}
+
+	/** Never into or through walls, into lava, off a cliff, or up into the air. */
+	private void shadowStepStaysSafe() {
+		Vec3 start = server(player -> player.position());
+
+		command("execute at @p run fill ~-5 ~ ~7 ~5 ~4 ~7 minecraft:stone");
+		Vec3 landed = stepBehind(start, () -> {});
+		check(landed.z < 6.8 && landed.z > 5 && Math.abs(landed.x) > 0.5, "With a wall behind the target, landed at " + landed);
+		cleanUp(start);
+
+		command("execute at @p run fill ~-5 ~-1 ~7 ~5 ~-1 ~9 minecraft:lava");
+		landed = stepBehind(start, () -> {});
+		check(landed.z < 6.8 && server(player -> !player.isInLava() && !player.isOnFire()), "With lava behind the target, landed at " + landed);
+		cleanUp(start);
+
+		command("execute at @p run fill ~-5 ~-4 ~7 ~5 ~-1 ~12 minecraft:air");
+		landed = stepBehind(start, () -> {});
+		check(landed.z < 6.9 && Math.abs(landed.y) < 0.1, "With a cliff behind the target, landed at " + landed);
+		cleanUp(start);
+
+		// A step down is fine.
+		command("execute at @p run fill ~-5 ~-1 ~7 ~5 ~-1 ~12 minecraft:air");
+		landed = stepBehind(start, () -> {});
+		check(landed.z > 7 && landed.y < -0.9 && landed.y > -1.1, "With a step down behind the target, landed at " + landed);
+		cleanUp(start);
+
+		for (String box : List.of("~-1 ~ ~7 ~1 ~2 ~7", "~-1 ~ ~6 ~-1 ~2 ~6", "~1 ~ ~6 ~1 ~2 ~6")) {
+			command("execute at @p run fill " + box + " minecraft:stone");
+		}
+		summonFacing("~ ~ ~6", "");
+		check(!steps() && targetHealth() == 20, "Shadow Step worked on a target with no room around it");
+		cleanUp(start);
+
+		command("execute as @p at @s run tp @s ~ ~ ~ 0 -40");
+		summonFacing("~ ~5 ~6", ",NoGravity:1b");
+		check(!steps() && targetHealth() == 20, "Shadow Step left the player in the air");
+		cleanUp(start);
+		context.waitTicks(20);
+	}
+
+	private void summonFacing(String where, String more) {
+		command("execute at @p run summon minecraft:husk " + where + " {NoAI:1b,Rotation:[180f,0f],Tags:[\"target\"]" + more + "}");
+		context.waitTicks(8);
+	}
+
+	/** Uses the move on a husk six blocks ahead that looks at the player. Returns where the player came out, seen from the start. */
+	private Vec3 stepBehind(Vec3 start, Runnable picture) {
+		summonFacing("~ ~ ~6", "");
+		press(InputConstants.KEY_V);
+		context.waitTicks(3);
+		picture.run();
+		context.waitTicks(4);
+		check(server(player -> PlayerData.cooldownLeft(player, Moves.SHADOW_STEP)) > 0, "Shadow Step was never used");
+		return server(player -> player.position()).subtract(start);
+	}
+
+	/** Whether the move does anything. */
+	private boolean steps() {
+		Vec3 before = server(player -> player.position());
+		press(InputConstants.KEY_V);
+		context.waitTicks(5);
+		return server(player -> PlayerData.cooldownLeft(player, Moves.SHADOW_STEP)) > 0
+			|| server(player -> player.position()).distanceTo(before) > 0.1;
+	}
+
+	private void cleanUp(Vec3 start) {
+		command("kill @e[tag=target]");
+		goTo(start);
+		command("execute at @p run fill ~-12 ~ ~-12 ~12 ~6 ~12 minecraft:air");
+		command("execute at @p run fill ~-12 ~-4 ~-12 ~12 ~-1 ~12 minecraft:stone");
+		context.waitTicks(25);
+	}
+
+	private void goTo(Vec3 start) {
+		server(player -> {
+			player.removeAttached(PlayerData.COOLDOWNS);
+			return player.teleportTo(player.level(), start.x, start.y, start.z, java.util.Set.of(), 0, 0, true);
+		});
+		context.waitTicks(5);
 	}
 
 	private double targetZ() {
