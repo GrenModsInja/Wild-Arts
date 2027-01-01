@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (beta 3)
 
 Servers and players need to update together.
 
