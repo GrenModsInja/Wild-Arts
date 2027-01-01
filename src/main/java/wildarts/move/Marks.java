@@ -100,6 +100,18 @@ public final class Marks {
 		return !isOver(target, FROZEN_UNTIL);
 	}
 
+	static int frozenTicksLeft(LivingEntity target) {
+		return ticksLeft(target, FROZEN_UNTIL);
+	}
+
+	static int snaredTicksLeft(LivingEntity target) {
+		return ticksLeft(target, SNARED_UNTIL);
+	}
+
+	private static int ticksLeft(LivingEntity target, AttachmentType<Long> mark) {
+		return (int) Math.max(0, target.getAttachedOrElse(mark, 0L) - target.level().getGameTime());
+	}
+
 	public static boolean isSnared(LivingEntity target) {
 		return !isOver(target, SNARED_UNTIL);
 	}

@@ -14,8 +14,11 @@ import wildarts.move.Moves;
 
 /** Two pages that explain the combos, and which mobs each move is strong or weak against. */
 public class GuideScreen extends Screen {
-	private static final int TOP = 32;
-	private static final int BOTTOM = 32;
+	private static final int TOP = 28;
+	private static final int BOTTOM = 28;
+	/** Between two rows. */
+	private static final int GAP = 2;
+	private static final int LINE = 9;
 
 	private final Screen parent;
 	private boolean matchups;
@@ -70,7 +73,7 @@ public class GuideScreen extends Screen {
 			Combo combo = combos.get(i);
 			int y = top(row, combos.size()) + i * row;
 			panel(graphics, y, row, combo.color());
-			int middle = y + (row - 4) / 2;
+			int middle = y + (row - GAP) / 2;
 			MoveHud.drawIcon(graphics, combo.first(), left() + 10, middle - 8, 0xFFFFFFFF);
 			graphics.text(font, "+", left() + 31, middle - 4, 0xFFFFFFFF);
 			MoveHud.drawIcon(graphics, combo.second(), left() + 42, middle - 8, 0xFFFFFFFF);
@@ -85,10 +88,10 @@ public class GuideScreen extends Screen {
 
 	private void text(GuiGraphicsExtractor graphics, Component name, Component description, int x, int middle, int color) {
 		List<FormattedCharSequence> lines = font.split(description, left() + panelWidth() - x - 8);
-		int y = middle - (lines.size() + 1) * 5 + 2;
+		int y = middle - (lines.size() + 1) * LINE / 2;
 		graphics.text(font, name, x, y, 0xFF000000 | color);
 		for (FormattedCharSequence line : lines) {
-			y += 10;
+			y += LINE;
 			graphics.text(font, line, x, y, 0xFFE0E0EC);
 		}
 	}
@@ -104,7 +107,7 @@ public class GuideScreen extends Screen {
 			Move move = moves.get(i);
 			int y = top(row, moves.size()) + i * row;
 			panel(graphics, y, row, move.color());
-			int middle = y + (row - 4) / 2;
+			int middle = y + (row - GAP) / 2;
 			MoveHud.drawIcon(graphics, move, left() + 10, middle - 8, 0xFFFFFFFF);
 			line(graphics, "\u25B2 ", move.goodAgainst(), middle - 10, Matchup.STRONG);
 			line(graphics, "\u25BC ", move.badAgainst(), middle + 2, Matchup.RESISTED);
@@ -117,10 +120,10 @@ public class GuideScreen extends Screen {
 
 	private void panel(GuiGraphicsExtractor graphics, int y, int row, int color) {
 		graphics.pose().pushMatrix();
-		SlantedButton.lean(graphics, y + (row - 4) / 2F);
-		graphics.fillGradient(left(), y, left() + panelWidth(), y + row - 4, MoveCard.shade(color, 0.2F), MoveCard.shade(color, 0.32F));
-		graphics.fill(left(), y, left() + 3, y + row - 4, MoveCard.shade(color, 1));
-		graphics.outline(left(), y, panelWidth(), row - 4, ARGB.color(150, color));
+		SlantedButton.lean(graphics, y + (row - GAP) / 2F);
+		graphics.fillGradient(left(), y, left() + panelWidth(), y + row - GAP, MoveCard.shade(color, 0.2F), MoveCard.shade(color, 0.32F));
+		graphics.fill(left(), y, left() + 3, y + row - GAP, MoveCard.shade(color, 1));
+		graphics.outline(left(), y, panelWidth(), row - GAP, ARGB.color(150, color));
 		graphics.pose().popMatrix();
 	}
 

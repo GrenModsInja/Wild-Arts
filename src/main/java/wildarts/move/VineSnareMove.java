@@ -2,6 +2,7 @@ package wildarts.move;
 
 import java.util.Comparator;
 import java.util.List;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,6 +24,8 @@ public class VineSnareMove extends Move {
 	private static final int HOLD_TICKS = 60;
 	/** On mobs that were wet. */
 	private static final int OVERGROWTH_TICKS = 100;
+	/** Five shots, five ticks apart, and a little more for the last one to land. */
+	private static final int BURN_TICKS = 30;
 	private static final int HOLD_PLAYER_TICKS = 20;
 	/** Enough Slowness to stop walking completely. */
 	private static final int HOLD_LEVEL = 9;
@@ -89,5 +92,18 @@ public class VineSnareMove extends Move {
 		if (isPlayer) {
 			Marks.makeSnareProof(target);
 		}
+	}
+
+	/** Fire burns the vines away. They last just long enough for every shot of the same Cinder Burst to count. */
+	static void burn(ServerLevel level, LivingEntity target) {
+		if (!target.isAlive() || Marks.snaredTicksLeft(target) <= BURN_TICKS) {
+			return;
+		}
+		Marks.entangle(target, BURN_TICKS);
+		// Ice may be holding the same target, and fire does not melt that.
+		int ticks = Math.max(BURN_TICKS, Marks.frozenTicksLeft(target));
+		target.removeEffect(MobEffects.SLOWNESS);
+		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, HOLD_LEVEL));
+		level.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY(0.4), target.getZ(), 30, 0.4, 0.4, 0.4, 0.03);
 	}
 }

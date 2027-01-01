@@ -240,6 +240,10 @@ public class MultiplayerTest implements FabricClientGameTest {
 	private void combos() {
 		near(comboOnBob(Moves.TIDE_SHURIKEN, Moves.ARC_BOLT, 10, ""), 9 + 9, "Surge");
 		near(comboOnBob(Moves.TIDE_SHURIKEN, Moves.VINE_SNARE, 10, ""), 9 + 4.5F, "Overgrowth");
+		float brushfire = comboOnBob(Moves.VINE_SNARE, Moves.CINDER_BURST, 6, "");
+		System.out.println("MULTI Brushfire did " + brushfire);
+		// 3 from the vines, then 3 a shot. Players get out after a second, so the last shot usually does the normal 2.
+		expect(brushfire >= 11 && brushfire <= 13, "Brushfire did " + brushfire);
 		near(comboOnBob(Moves.RIME_SHARD, Moves.QUAKE_STOMP, 16, ""), 5 + 9, "Shatter");
 		float wildfire = comboOnBob(Moves.CINDER_BURST, Moves.GALE_DASH, 16, "");
 		System.out.println("MULTI Wildfire did " + wildfire);

@@ -121,6 +121,8 @@
   "combo.wildarts.wildfire.description": "Gale Dash hurts burning mobs near you and spreads their fire.",
   "combo.wildarts.overgrowth": "Overgrowth",
   "combo.wildarts.overgrowth.description": "Vine Snare holds soaked mobs longer, and does 50%% more damage to soaked players.",
+  "combo.wildarts.brushfire": "Brushfire",
+  "combo.wildarts.brushfire.description": "Cinder Burst does 50%% more damage to snared targets, but sets them free.",
   "screen.wildarts.guide": "Guide",
   "screen.wildarts.combos": "Combos",
   "screen.wildarts.matchups": "Matchups",
