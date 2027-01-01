@@ -52,11 +52,11 @@ public class LevelTest extends MoveTest {
 			damageGoesUpAtThree();
 			tideThrowsFive();
 			quakeReachesFarther();
-			cinderFiresFive();
+			cinderFiresFour();
 			rimeReachesFarther();
 			arcJumpsToFour();
 			vinesHoldThree();
-			brushfireCountsFiveShots();
+			brushfireCountsFourShots();
 			shadowHidesAtFive();
 			galeGoesFarther();
 			settingsChangeMoves();
@@ -311,13 +311,13 @@ public class LevelTest extends MoveTest {
 		}
 	}
 
-	private void cinderFiresFive() {
+	private void cinderFiresFour() {
 		equip(Moves.CINDER_BURST, 5);
 		summon("iron_golem", "~", "~3");
 		press(InputConstants.KEY_V);
 		context.waitTicks(26);
 		float lost = 100 - targetHealth();
-		check(lost >= 12.5F && lost <= 15.5F, "Five shots did " + lost);
+		check(lost >= 10 && lost < 12.5F, "Four shots did " + lost);
 		clear();
 	}
 
@@ -361,7 +361,7 @@ public class LevelTest extends MoveTest {
 		}
 	}
 
-	private void brushfireCountsFiveShots() {
+	private void brushfireCountsFourShots() {
 		equip(Moves.VINE_SNARE, 1);
 		summon("ravager", "~", "~4");
 		press(InputConstants.KEY_V);
@@ -372,7 +372,7 @@ public class LevelTest extends MoveTest {
 		context.waitTicks(28);
 		float lost = before - targetHealth();
 		// Up to two points are from the flames.
-		check(lost >= 18.75F && lost <= 20.75F, "Five shots of Brushfire did " + lost);
+		check(lost >= 15 && lost <= 17, "Four shots of Brushfire did " + lost);
 		clear();
 	}
 
