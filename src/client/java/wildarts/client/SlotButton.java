@@ -3,11 +3,11 @@ package wildarts.client;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import wildarts.move.Move;
 
 /** One of the four slots at the bottom of the move menu. It flashes when its move changes. */
@@ -46,7 +46,7 @@ class SlotButton extends SlantedButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics) {
+	protected void draw(GuiGraphics graphics) {
 		boolean selected = screen.selectedSlot() == slot;
 		animate(selected || isHighlighted());
 		float flash = Math.clamp(1 - (Util.getMillis() - flashedAt) / (float) FLASH_TIME, 0, 1);
@@ -55,18 +55,18 @@ class SlotButton extends SlantedButton {
 		int y = getY();
 		Font font = Minecraft.getInstance().font;
 
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(0, -3 * forward);
-		graphics.pose().pushMatrix();
+		graphics.pose().pushPose();
+		graphics.pose().translate(0, -3 * forward, 0);
+		graphics.pose().pushPose();
 		lean(graphics, y + getHeight() / 2F);
 		graphics.fill(x + 2, y + 3, getRight() + 2, getBottom() + 3, 0x70000000);
 		graphics.fillGradient(x, y, getRight(), getBottom(), MoveCard.shade(color, 0.22F), MoveCard.shade(color, 0.42F));
 		graphics.fill(x, y, x + 3, getBottom(), MoveCard.shade(color, 1));
-		graphics.outline(x, y, getWidth(), getHeight(), selected ? 0xFFFFE066 : isHighlighted() ? 0xFFFFFFFF : MoveCard.shade(color, 0.8F));
+		graphics.renderOutline(x, y, getWidth(), getHeight(), selected ? 0xFFFFE066 : isHighlighted() ? 0xFFFFFFFF : MoveCard.shade(color, 0.8F));
 		if (selected) {
-			graphics.outline(x - 1, y - 1, getWidth() + 2, getHeight() + 2, 0xFFFFE066);
+			graphics.renderOutline(x - 1, y - 1, getWidth() + 2, getHeight() + 2, 0xFFFFE066);
 		}
-		graphics.pose().popMatrix();
+		graphics.pose().popPose();
 
 		int textX = x + 8;
 		if (move != null) {
@@ -76,20 +76,22 @@ class SlotButton extends SlantedButton {
 		List<FormattedCharSequence> lines = font.split(name(), getRight() - textX - 1);
 		int count = Math.min(2, lines.size());
 		for (int i = 0; i < count; i++) {
-			graphics.text(font, lines.get(i), textX, y + getHeight() / 2 - count * 5 + 1 + i * 10,
+			graphics.drawString(font, lines.get(i), textX, y + getHeight() / 2 - count * 5 + 1 + i * 10,
 				move == null || !move.enabled() ? 0xFF9090A0 : 0xFFFFFFFF);
 		}
 
 		// The flash covers everything, and a ring spreads out from it.
 		if (flash > 0) {
 			int spread = Math.round((1 - flash) * 10);
-			graphics.pose().pushMatrix();
+			graphics.pose().pushPose();
+			// In front of the text, which Minecraft draws a little closer than everything else.
+			graphics.pose().translate(0, 0, 1);
 			lean(graphics, y + getHeight() / 2F);
-			graphics.fill(x, y, getRight(), getBottom(), ARGB.color(Math.round(230 * flash), 0xFFFFFF));
-			graphics.outline(x - spread, y - spread, getWidth() + 2 * spread, getHeight() + 2 * spread,
-				ARGB.color(Math.round(255 * flash), color));
-			graphics.pose().popMatrix();
+			graphics.fill(x, y, getRight(), getBottom(), ARGB32.color(Math.round(230 * flash), 0xFFFFFF));
+			graphics.renderOutline(x - spread, y - spread, getWidth() + 2 * spread, getHeight() + 2 * spread,
+				ARGB32.color(Math.round(255 * flash), color));
+			graphics.pose().popPose();
 		}
-		graphics.pose().popMatrix();
+		graphics.pose().popPose();
 	}
 }

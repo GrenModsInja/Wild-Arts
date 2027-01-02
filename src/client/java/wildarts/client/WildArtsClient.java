@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.ChatFormatting;
 import com.mojang.blaze3d.platform.InputConstants;
-import wildarts.WildArts;
 import wildarts.ModContent;
 import wildarts.MoveNetworking.UseMove;
 import wildarts.PlayerData;
@@ -23,18 +22,16 @@ import wildarts.PlayerMoves;
 import wildarts.move.Moves;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 
 /** Keys, HUD and rendering: the parts only a player's game needs. */
 public class WildArtsClient implements ClientModInitializer {
-	private static final KeyMapping.Category KEYS = KeyMapping.Category.register(WildArts.id("moves"));
+	private static final String KEYS = "key.category.wildarts.moves";
 
 	/** The slot the use key fires, from 0 to 3. */
 	public static int selectedSlot;
@@ -57,12 +54,12 @@ public class WildArtsClient implements ClientModInitializer {
 				useSelectedMove(minecraft);
 			}
 			while (menuKey.consumeClick()) {
-				minecraft.gui.setScreen(new MoveScreen());
+				minecraft.setScreen(new MoveScreen());
 			}
 		});
 
-		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, WildArts.id("moves"), new MoveHud());
-		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, WildArts.id("callouts"), new CalloutHud());
+		HudRenderCallback.EVENT.register(new MoveHud());
+		HudRenderCallback.EVENT.register(new CalloutHud());
 		ClientPlayNetworking.registerGlobalReceiver(Callout.TYPE, (payload, context) -> CalloutHud.show(payload.id()));
 		// Shows how far the player holding the scroll has got with its move.
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
@@ -81,7 +78,7 @@ public class WildArtsClient implements ClientModInitializer {
 	}
 
 	private static KeyMapping key(String name, int key) {
-		return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wildarts." + name, key, KEYS));
+		return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.wildarts." + name, key, KEYS));
 	}
 
 	/** Skips empty slots, and moves the server turned off. */
@@ -103,11 +100,8 @@ public class WildArtsClient implements ClientModInitializer {
 	}
 
 	private static void registerRenderers() {
-		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
-			ModContent.TIDE_STAR, TideStarRenderer::new);
-		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
-			ModContent.CINDER, CinderRenderer::new);
-		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER,
-			ModContent.RIME_SHARD, RimeShardRenderer::new);
+		EntityRendererRegistry.register(ModContent.TIDE_STAR, TideStarRenderer::new);
+		EntityRendererRegistry.register(ModContent.CINDER, CinderRenderer::new);
+		EntityRendererRegistry.register(ModContent.RIME_SHARD, RimeShardRenderer::new);
 	}
 }

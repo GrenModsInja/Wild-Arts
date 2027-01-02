@@ -1,7 +1,7 @@
 package wildarts.client;
 
 import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -45,27 +45,27 @@ public class EffectsScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		minecraft.gui.setScreen(parent);
+		minecraft.setScreen(parent);
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics) {
-		super.extractBackground(graphics);
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		super.renderBackground(graphics, mouseX, mouseY, partialTicks);
 		graphics.fillGradient(0, 0, width, height, 0xB0080812, 0xD0080812);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		super.extractRenderState(graphics);
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		super.render(graphics, mouseX, mouseY, partialTicks);
 		MoveScreen.drawTitle(graphics, font, title);
 		describe(graphics, Component.translatable(effectsKey() + ".description"), top() + 26);
 		describe(graphics, Component.translatable("screen.wildarts.effects.shake.description"), top() + 88);
-		graphics.centeredText(font, Component.translatable("screen.wildarts.effects.only_you"), width / 2, top() + 120, 0xFF9090A0);
+		graphics.drawCenteredString(font, Component.translatable("screen.wildarts.effects.only_you"), width / 2, top() + 120, 0xFF9090A0);
 	}
 
-	private void describe(GuiGraphicsExtractor graphics, Component text, int y) {
+	private void describe(GuiGraphics graphics, Component text, int y) {
 		for (FormattedCharSequence line : font.split(text, Math.min(width - 24, 300))) {
-			graphics.centeredText(font, line, width / 2, y, 0xFFE0E0EC);
+			graphics.drawCenteredString(font, line, width / 2, y, 0xFFE0E0EC);
 			y += 10;
 		}
 	}

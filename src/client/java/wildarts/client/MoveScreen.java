@@ -7,13 +7,13 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
+import net.minecraft.util.FastColor.ARGB32;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import wildarts.MoveNetworking.EquipMove;
 import wildarts.PlayerData;
 import wildarts.PlayerMoves;
@@ -87,9 +87,9 @@ public class MoveScreen extends Screen {
 		addRenderableWidget(new SlantedButton(buttonsLeft, height - 24, BUTTON_STEP - 6, 18,
 			Component.translatable("screen.wildarts.clear"), pressed -> equip(PlayerMoves.EMPTY_SLOT))).active = !locked;
 		addRenderableWidget(new SlantedButton(buttonsLeft + BUTTON_STEP, height - 24, BUTTON_STEP - 6, 18,
-			Component.translatable("screen.wildarts.guide"), pressed -> minecraft.gui.setScreen(new GuideScreen(this))));
+			Component.translatable("screen.wildarts.guide"), pressed -> minecraft.setScreen(new GuideScreen(this))));
 		addRenderableWidget(new SlantedButton(buttonsLeft + 2 * BUTTON_STEP, height - 24, BUTTON_STEP - 6, 18,
-			Component.translatable("screen.wildarts.effects"), pressed -> minecraft.gui.setScreen(new EffectsScreen(this))));
+			Component.translatable("screen.wildarts.effects"), pressed -> minecraft.setScreen(new EffectsScreen(this))));
 		addRenderableWidget(new SlantedButton(buttonsLeft + 3 * BUTTON_STEP, height - 24, BUTTON_STEP - 6, 18,
 			CommonComponents.GUI_DONE, pressed -> onClose()));
 		scrollTarget = Math.clamp(scrollTarget, 0, maxScroll());
@@ -165,15 +165,15 @@ public class MoveScreen extends Screen {
 		for (int i = 0; i < cards.size(); i++) {
 			cards.get(i).setX(start + i * cardStep() - Math.round(scroll));
 		}
-		left.setVisible(scrolls() && scrollTarget > 0);
-		right.setVisible(scrolls() && scrollTarget < maxScroll());
+		left.visible = scrolls() && scrollTarget > 0;
+		right.visible = scrolls() && scrollTarget < maxScroll();
 	}
 
 	boolean inCardArea(double x) {
 		return !scrolls() || x >= ARROW_SPACE && x < width - ARROW_SPACE;
 	}
 
-	void clipCards(GuiGraphicsExtractor graphics) {
+	void clipCards(GuiGraphics graphics) {
 		int edge = scrolls() ? ARROW_SPACE : 0;
 		graphics.enableScissor(edge, 0, width - edge, height);
 	}
@@ -204,22 +204,22 @@ public class MoveScreen extends Screen {
 	// Drawing
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics) {
-		super.extractBackground(graphics);
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+		super.renderBackground(graphics, mouseX, mouseY, partialTicks);
 		MoveCard card = highlighted();
 		Move move = card != null ? card.move : Moves.get(shown.slots().get(slot));
 		int color = move == null || card != null && !card.available ? 0x5A5A70 : move.color();
 		graphics.fillGradient(0, 0, width, height, 0xB0080812, 0xD0080812);
 		// Wide leaning stripes in the color of the move being looked at.
-		graphics.pose().pushMatrix();
+		graphics.pose().pushPose();
 		SlantedButton.lean(graphics, height / 2F);
-		graphics.fill(width / 5, 0, width * 3 / 5, height, ARGB.color(26, color));
-		graphics.fill(width * 3 / 5 + 8, 0, width * 3 / 5 + 20, height, ARGB.color(34, color));
-		graphics.pose().popMatrix();
+		graphics.fill(width / 5, 0, width * 3 / 5, height, ARGB32.color(26, color));
+		graphics.fill(width * 3 / 5 + 8, 0, width * 3 / 5 + 20, height, ARGB32.color(34, color));
+		graphics.pose().popPose();
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
 		long now = Util.getMillis();
 		scroll += (scrollTarget - scroll) * (1 - (float) Math.exp(-(now - lastFrame) / 60F));
 		if (Math.abs(scrollTarget - scroll) < 0.5F) {
@@ -227,27 +227,29 @@ public class MoveScreen extends Screen {
 		}
 		lastFrame = now;
 		placeCards();
-		super.extractRenderState(graphics);
+		super.render(graphics, mouseX, mouseY, partialTicks);
 		drawTitle(graphics, font, title);
 		drawWarning(graphics);
 		drawDetails(graphics);
 	}
 
-	static void drawTitle(GuiGraphicsExtractor graphics, Font font, Component title) {
-		graphics.pose().pushMatrix();
+	static void drawTitle(GuiGraphics graphics, Font font, Component title) {
+		graphics.pose().pushPose();
+		// In front of the cards.
+		graphics.pose().translate(0, 0, 20);
 		SlantedButton.lean(graphics, 14);
 		graphics.fill(-10, 5, Math.round(font.width(title) * 1.5F) + 22, 23, 0xE0101018);
 		graphics.fill(-10, 23, Math.round(font.width(title) * 1.5F) + 22, 25, 0xFFFFE066);
-		graphics.pose().translate(12, 9);
-		graphics.pose().scale(1.5F, 1.5F);
-		graphics.text(font, title, 0, 0, 0xFFFFFFFF);
-		graphics.pose().popMatrix();
+		graphics.pose().translate(12, 9, 0);
+		graphics.pose().scale(1.5F, 1.5F, 1);
+		graphics.drawString(font, title, 0, 0, 0xFFFFFFFF);
+		graphics.pose().popPose();
 	}
 
-	private void drawWarning(GuiGraphicsExtractor graphics) {
+	private void drawWarning(GuiGraphics graphics) {
 		if (locked) {
 			Component warning = Component.translatable("screen.wildarts.locked");
-			graphics.text(font, warning, width - font.width(warning) - 8, 11, 0xFFFF7070);
+			graphics.drawString(font, warning, width - font.width(warning) - 8, 11, 0xFFFF7070);
 		}
 	}
 
@@ -263,32 +265,32 @@ public class MoveScreen extends Screen {
 		return cards.stream().filter(MoveCard::isHighlighted).findFirst().orElse(null);
 	}
 
-	private void drawDetails(GuiGraphicsExtractor graphics) {
+	private void drawDetails(GuiGraphics graphics) {
 		int y = height - BELOW_CARDS + 10;
 		MoveCard card = highlighted();
 		if (card == null) {
 			String hint = Moves.all().stream().noneMatch(Move::enabled) ? "all_off" : shown.learned().isEmpty() ? "none" : "hint";
-			graphics.centeredText(font, Component.translatable("screen.wildarts." + hint), width / 2, y + 10, 0xFFC8C8D8);
+			graphics.drawCenteredString(font, Component.translatable("screen.wildarts." + hint), width / 2, y + 10, 0xFFC8C8D8);
 			return;
 		}
 		if (!card.move.enabled()) {
-			graphics.centeredText(font, Component.translatable("screen.wildarts.turned_off"), width / 2, y, 0xFFFF7070);
+			graphics.drawCenteredString(font, Component.translatable("screen.wildarts.turned_off"), width / 2, y, 0xFFFF7070);
 		} else if (card.learned) {
 			int level = levelOf(card.move);
 			float damage = card.move.damage(level);
 			Component stats = Component.translatable("screen.wildarts.stats",
 				Component.translatable("move.wildarts." + card.move.id() + ".damage", Move.number(damage), Move.number(damage / 2)),
 				Move.number(card.move.cooldownTicks(level) / 20F));
-			graphics.centeredText(font, stats, width / 2, y, 0xFF000000 | card.move.color());
+			graphics.drawCenteredString(font, stats, width / 2, y, 0xFF000000 | card.move.color());
 		} else {
-			graphics.centeredText(font, card.getMessage(), width / 2, y, 0xFF9090A0);
+			graphics.drawCenteredString(font, card.getMessage(), width / 2, y, 0xFF9090A0);
 		}
 		List<FormattedCharSequence> lines = font.split(card.details(), Math.min(width - 24, 380));
 		for (int i = 0; i < Math.min(2, lines.size()); i++) {
-			graphics.centeredText(font, lines.get(i), width / 2, y + 12 + i * 10, 0xFFFFFFFF);
+			graphics.drawCenteredString(font, lines.get(i), width / 2, y + 12 + i * 10, 0xFFFFFFFF);
 		}
 		if (card.learned) {
-			graphics.centeredText(font, nextLevel(shown, card.move), width / 2, y + 14 + Math.min(2, lines.size()) * 10, 0xFFFFE066);
+			graphics.drawCenteredString(font, nextLevel(shown, card.move), width / 2, y + 14 + Math.min(2, lines.size()) * 10, 0xFFFFE066);
 		}
 	}
 
