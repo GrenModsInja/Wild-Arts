@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 	id 'maven-publish'
 }
 
@@ -22,109 +22,14 @@ loom {
 	}
 }
 
-// Tests that open real Minecraft: ./gradlew runClientGameTest runClientGameTest2 runClientGameTest3 runClientGameTest4 runClientGameTest5 runClientGameTest6 runClientGameTest7 runClientGameTest8
-fabricApi {
-	configureTests {
-		createSourceSet = true
-		modId = "wildarts-test"
-		enableGameTests = false
-		enableClientGameTests = true
-	}
-}
-
-// Eight parts in separate game folders, so they can run at the same time.
-loom.runs {
-	clientGameTest {
-		property "wildarts.test", "WildArtsTest"
-	}
-	clientGameTest2 {
-		inherit clientGameTest
-		property "wildarts.test", "LootAndElementsTest"
-		runDir "build/run/clientGameTest2"
-	}
-	clientGameTest3 {
-		inherit clientGameTest
-		property "wildarts.test", "MenuTest"
-		runDir "build/run/clientGameTest3"
-	}
-	clientGameTest4 {
-		inherit clientGameTest
-		property "wildarts.test", "LevelTest"
-		runDir "build/run/clientGameTest4"
-	}
-	clientGameTest5 {
-		inherit clientGameTest
-		property "wildarts.test", "ComboTest"
-		runDir "build/run/clientGameTest5"
-	}
-	clientGameTest6 {
-		inherit clientGameTest
-		property "wildarts.test", "EffectsTest"
-		property "wildarts.part", "full"
-		runDir "build/run/clientGameTest6"
-	}
-	clientGameTest7 {
-		inherit clientGameTest
-		property "wildarts.test", "EffectsTest"
-		runDir "build/run/clientGameTest7"
-	}
-	clientGameTest8 {
-		inherit clientGameTest
-		property "wildarts.test", "EffectsTest"
-		property "wildarts.part", "models"
-		runDir "build/run/clientGameTest8"
-	}
-
-	// Every move in a normal world, plus pictures for the mod page: ./gradlew runTestNormalWorld
-	testNormalWorld {
-		inherit clientGameTest
-		property "wildarts.test", "NormalWorldTest"
-		property "wildarts.pictures", file("build/pictures").absolutePath
-		runDir "build/run/testNormalWorld"
-	}
-
-	// Three parts, each with a separate server and two players, so they can run at the same time:
-	// ./gradlew runTestServer runTestAlice runTestBob
-	// ./gradlew runTestComboServer runTestComboAlice runTestComboBob
-	// ./gradlew runTestFreezeServer runTestFreezeAlice runTestFreezeBob
-	["": "basics", "Combo": "combos", "Freeze": "freezes"].each { prefix, part ->
-		create("test" + prefix + "Server") {
-			server()
-			source sourceSets.main
-			runDir "build/run/test" + prefix + "Server"
-			// Lucky effects always or never happen, so the results are the same every time.
-			property "wildarts.testChance", part == "combos" ? "0" : "100"
-		}
-		["Alice", "Bob"].each { player ->
-			create("test" + prefix + player) {
-				inherit clientGameTest
-				property "wildarts.test", "MultiplayerTest"
-				property "wildarts.part", part
-				property "fabric.client.gametest.disableNetworkSynchronizer", "true"
-				programArgs "--username", player
-				runDir "build/run/test" + prefix + player
-			}
-		}
-	}
-}
-
-// Each multiplayer test starts in a new world, so nothing is left over from the last one.
-["Server", "ComboServer", "FreezeServer"].each { server ->
-	def freshWorld = tasks.register("freshTest" + server + "World", Delete) {
-		delete "build/run/test" + server + "/world"
-	}
-	tasks.matching { it.name == "runTest" + server }.configureEach {
-		dependsOn freshWorld
-	}
-}
-
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 processResources {
@@ -137,7 +42,7 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = 21
 }
 
 java {
@@ -146,8 +51,8 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
 }
 
 

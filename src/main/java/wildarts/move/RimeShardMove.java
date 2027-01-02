@@ -4,7 +4,6 @@ import wildarts.ModContent;
 import wildarts.MoveSound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 
 /** Throws one ice shard that shatters and slows everything near where it lands. Level 5 reaches farther and lasts longer. */
@@ -28,8 +27,9 @@ public class RimeShardMove extends Move {
 	@Override
 	public boolean perform(ServerLevel level, ServerPlayer player, int moveLevel) {
 		ItemStack item = new ItemStack(ModContent.RIME_SHARD_ITEM);
-		Projectile.spawnProjectile(new RimeShard(level, player, item, damage(moveLevel), moveLevel >= MAX_LEVEL), level, item, projectile ->
-			projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, SPEED, 0.3F));
+		RimeShard projectile = new RimeShard(level, player, item, damage(moveLevel), moveLevel >= MAX_LEVEL);
+		projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, SPEED, 0.3F);
+		level.addFreshEntity(projectile);
 		MoveSound.RIME_THROW.play(level, player.position());
 		return true;
 	}

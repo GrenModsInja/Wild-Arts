@@ -4,7 +4,6 @@ import wildarts.ModContent;
 import wildarts.MoveSound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 
 /** Throws three water stars in a narrow fan. Level 5 adds two more at the sides. */
@@ -27,8 +26,9 @@ public class TideShurikenMove extends Move {
 	public boolean perform(ServerLevel level, ServerPlayer player, int moveLevel) {
 		ItemStack star = new ItemStack(ModContent.TIDE_STAR_ITEM);
 		for (float turn : moveLevel >= MAX_LEVEL ? SPREAD_DEGREES_MAX : SPREAD_DEGREES) {
-			Projectile.spawnProjectile(new TideStar(level, player, star, damage(moveLevel)), level, star, projectile ->
-				projectile.shootFromRotation(player, player.getXRot(), player.getYRot() + turn, 0, SPEED, 0.3F));
+			TideStar projectile = new TideStar(level, player, star, damage(moveLevel));
+			projectile.shootFromRotation(player, player.getXRot(), player.getYRot() + turn, 0, SPEED, 0.3F);
+			level.addFreshEntity(projectile);
 		}
 		MoveSound.TIDE_THROW.play(level, player.position());
 		return true;

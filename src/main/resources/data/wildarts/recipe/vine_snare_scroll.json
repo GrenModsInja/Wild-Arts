@@ -6,11 +6,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:paper",
-    "minecraft:spore_blossom",
-    "minecraft:slime_ball",
-    "minecraft:slime_ball",
-    "minecraft:vine"
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:spore_blossom"
+    },
+    {
+      "item": "minecraft:slime_ball"
+    },
+    {
+      "item": "minecraft:slime_ball"
+    },
+    {
+      "item": "minecraft:vine"
+    }
   ],
   "result": {
     "id": "wildarts:vine_snare_scroll"

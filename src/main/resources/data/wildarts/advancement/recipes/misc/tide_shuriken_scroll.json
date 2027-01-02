@@ -17,7 +17,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "wildarts:tide_shuriken_scroll"
+        "recipe": "wildarts:tide_shuriken_scroll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

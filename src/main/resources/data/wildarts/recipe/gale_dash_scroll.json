@@ -6,10 +6,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:paper",
-    "minecraft:breeze_rod",
-    "minecraft:phantom_membrane",
-    "minecraft:phantom_membrane"
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:breeze_rod"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    }
   ],
   "result": {
     "id": "wildarts:gale_dash_scroll"

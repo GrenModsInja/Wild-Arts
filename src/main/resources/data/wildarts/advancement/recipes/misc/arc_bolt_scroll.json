@@ -17,7 +17,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "wildarts:arc_bolt_scroll"
+        "recipe": "wildarts:arc_bolt_scroll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

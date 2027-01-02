@@ -2,6 +2,7 @@ package wildarts;
 
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -35,12 +36,15 @@ public record MoveEffect(Kind kind, int entity, Vec3 from, Vec3 to, float size) 
 		SHADOW
 	}
 
+	private static final StreamCodec<ByteBuf, Vec3> POSITION = StreamCodec.composite(
+		ByteBufCodecs.DOUBLE, Vec3::x, ByteBufCodecs.DOUBLE, Vec3::y, ByteBufCodecs.DOUBLE, Vec3::z, Vec3::new);
+
 	public static final Type<MoveEffect> TYPE = new Type<>(WildArts.id("effect"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, MoveEffect> CODEC = StreamCodec.composite(
 		ByteBufCodecs.VAR_INT.map(number -> Kind.values()[Math.floorMod(number, Kind.values().length)], Kind::ordinal), MoveEffect::kind,
 		ByteBufCodecs.VAR_INT, MoveEffect::entity,
-		Vec3.STREAM_CODEC, MoveEffect::from,
-		Vec3.STREAM_CODEC, MoveEffect::to,
+		POSITION, MoveEffect::from,
+		POSITION, MoveEffect::to,
 		ByteBufCodecs.FLOAT, MoveEffect::size,
 		MoveEffect::new);
 

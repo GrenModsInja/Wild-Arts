@@ -6,11 +6,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:paper",
-    "minecraft:crying_obsidian",
-    "minecraft:ender_pearl",
-    "minecraft:ender_pearl",
-    "minecraft:phantom_membrane"
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:crying_obsidian"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    }
   ],
   "result": {
     "id": "wildarts:shadow_step_scroll"

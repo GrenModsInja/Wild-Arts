@@ -17,7 +17,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "wildarts:cinder_burst_scroll"
+        "recipe": "wildarts:cinder_burst_scroll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

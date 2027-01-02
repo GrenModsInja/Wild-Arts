@@ -17,7 +17,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "wildarts:rime_shard_scroll"
+        "recipe": "wildarts:rime_shard_scroll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

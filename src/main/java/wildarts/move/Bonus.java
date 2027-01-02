@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 /** Lucky extras. Combos never depend on them, so a combo always works when the player does it right. */
 public enum Bonus {
 	/** Slowness VI for a second: almost too slow to walk. */
-	PARALYZED("paralyzed", Moves.ARC_BOLT, MobEffects.SLOWNESS, 5, 20, ParticleTypes.ELECTRIC_SPARK),
+	PARALYZED("paralyzed", Moves.ARC_BOLT, MobEffects.MOVEMENT_SLOWDOWN, 5, 20, ParticleTypes.ELECTRIC_SPARK),
 	/** Weakness for three seconds, which makes punches, bites and sword hits do less damage. */
 	DAZED("dazed", Moves.QUAKE_STOMP, MobEffects.WEAKNESS, 0, 60, ParticleTypes.CRIT);
 

@@ -73,7 +73,7 @@ public class RimeShard extends MoveProjectile {
 	private void slow(ServerLevel level, ServerPlayer player, LivingEntity target) {
 		boolean isPlayer = target instanceof Player;
 		if (!isPlayer || move().isLucky(level)) {
-			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, isPlayer ? slowTicks / 2 : slowTicks, SLOW_LEVEL), player);
+			target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, isPlayer ? slowTicks / 2 : slowTicks, SLOW_LEVEL), player);
 		}
 	}
 
@@ -84,7 +84,7 @@ public class RimeShard extends MoveProjectile {
 			ticks /= 2;
 			Marks.makeFreezeProof(target);
 		}
-		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, FREEZE_LEVEL), player);
+		target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, FREEZE_LEVEL), player);
 		Marks.encase(target, ticks);
 		MoveSound.FREEZE.play(level, target.position());
 		Hits.celebrate(level, player, target, Combo.FREEZE);

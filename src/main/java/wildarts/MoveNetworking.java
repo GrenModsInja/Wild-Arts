@@ -69,16 +69,16 @@ public final class MoveNetworking {
 	}
 
 	public static void register() {
-		PayloadTypeRegistry.clientboundPlay().register(SyncSettings.TYPE, SyncSettings.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(Callout.TYPE, Callout.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(MoveEffect.TYPE, MoveEffect.CODEC);
+		PayloadTypeRegistry.playS2C().register(SyncSettings.TYPE, SyncSettings.CODEC);
+		PayloadTypeRegistry.playS2C().register(Callout.TYPE, Callout.CODEC);
+		PayloadTypeRegistry.playS2C().register(MoveEffect.TYPE, MoveEffect.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((connection, sender, server) -> {
 			if (ServerPlayNetworking.canSend(connection.getPlayer(), SyncSettings.TYPE)) {
 				ServerPlayNetworking.send(connection.getPlayer(), new SyncSettings(ServerSettings.current()));
 			}
 		});
-		PayloadTypeRegistry.serverboundPlay().register(UseMove.TYPE, UseMove.CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(EquipMove.TYPE, EquipMove.CODEC);
+		PayloadTypeRegistry.playC2S().register(UseMove.TYPE, UseMove.CODEC);
+		PayloadTypeRegistry.playC2S().register(EquipMove.TYPE, EquipMove.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UseMove.TYPE,
 			(payload, context) -> useMove(context.player(), payload.slot()));
 		ServerPlayNetworking.registerGlobalReceiver(EquipMove.TYPE,
@@ -91,13 +91,13 @@ public final class MoveNetworking {
 		}
 		Move move = Moves.get(PlayerData.moves(player).slots().get(slot));
 		if (move != null && !move.enabled()) {
-			player.sendOverlayMessage(Component.translatable("message.wildarts.turned_off", move.displayName()));
+			player.displayClientMessage(Component.translatable("message.wildarts.turned_off", move.displayName()), true);
 			return;
 		}
 		if (move == null || PlayerData.cooldownLeft(player, move) > 0) {
 			return;
 		}
-		if (move.perform(player.level(), player, PlayerData.moves(player).level(move.id()))) {
+		if (move.perform(player.serverLevel(), player, PlayerData.moves(player).level(move.id()))) {
 			PlayerData.startCooldown(player, move);
 		}
 	}
@@ -109,7 +109,7 @@ public final class MoveNetworking {
 			return;
 		}
 		if (PlayerData.inCombat(player)) {
-			player.sendOverlayMessage(Component.translatable("message.wildarts.in_combat"));
+			player.displayClientMessage(Component.translatable("message.wildarts.in_combat"), true);
 			return;
 		}
 		player.setAttached(PlayerData.MOVES, moves.equip(slot, move));

@@ -56,7 +56,7 @@ public class TideStar extends MoveProjectile {
 	protected void onHitEntity(EntityHitResult hit) {
 		// Without this, the brief protection after a hit would block the second and third star.
 		if (!level().isClientSide() && hit.getEntity() instanceof LivingEntity target) {
-			target.damageCooldownTime = 0;
+			target.invulnerableTime = 0;
 		}
 		super.onHitEntity(hit);
 	}

@@ -50,7 +50,7 @@ public class Cinder extends MoveProjectile {
 			return;
 		}
 		// Lets every shot in the burst count, despite the brief protection after a hit.
-		target.damageCooldownTime = 0;
+		target.invulnerableTime = 0;
 		boolean brushfire = Combo.ready(move(), target) == Combo.BRUSHFIRE;
 		if (hurt(level, target)) {
 			target.igniteForSeconds(BURN_SECONDS);

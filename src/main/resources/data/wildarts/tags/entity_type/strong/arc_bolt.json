@@ -2,7 +2,6 @@
   "values": [
     "#minecraft:aquatic",
     "minecraft:drowned",
-    "minecraft:iron_golem",
-    "minecraft:copper_golem"
+    "minecraft:iron_golem"
   ]
 }

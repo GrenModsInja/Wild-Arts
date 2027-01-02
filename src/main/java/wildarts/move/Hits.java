@@ -28,9 +28,9 @@ final class Hits {
 		boolean finishes = combo != null && combo != Combo.FREEZE;
 		if (finishes) {
 			// The first move's hit may have been a moment ago. Its brief protection should not spoil the combo.
-			target.damageCooldownTime = 0;
+			target.invulnerableTime = 0;
 		}
-		if (!target.hurtServer(level, source, damage * matchup.multiplier() * (finishes ? combo.damage(target) : 1))) {
+		if (!target.hurt(source, damage * matchup.multiplier() * (finishes ? combo.damage(target) : 1))) {
 			return false;
 		}
 		if (matchup != Matchup.NORMAL) {

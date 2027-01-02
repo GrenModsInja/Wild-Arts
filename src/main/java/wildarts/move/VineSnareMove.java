@@ -82,12 +82,12 @@ public class VineSnareMove extends Move {
 			return;
 		}
 		int ticks = isPlayer ? HOLD_PLAYER_TICKS : mobTicks;
-		if (!target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, HOLD_LEVEL), player)) {
+		if (!target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, HOLD_LEVEL), player)) {
 			return;
 		}
 		// The hit just pushed the target away, but vines grab it instead. This also pulls it out of a jump.
 		target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
-		target.syncVelocity = true;
+		target.hurtMarked = true;
 		Marks.entangle(target, ticks);
 		if (isPlayer) {
 			Marks.makeSnareProof(target);
@@ -102,8 +102,8 @@ public class VineSnareMove extends Move {
 		Marks.entangle(target, BURN_TICKS);
 		// Ice may be holding the same target, and fire does not melt that.
 		int ticks = Math.max(BURN_TICKS, Marks.frozenTicksLeft(target));
-		target.removeEffect(MobEffects.SLOWNESS);
-		target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, HOLD_LEVEL));
+		target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+		target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, HOLD_LEVEL));
 		level.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY(0.4), target.getZ(), 30, 0.4, 0.4, 0.4, 0.03);
 	}
 }

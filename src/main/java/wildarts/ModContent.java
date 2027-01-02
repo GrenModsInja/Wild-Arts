@@ -8,12 +8,10 @@ import wildarts.move.TideStar;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -44,7 +42,7 @@ public final class ModContent {
 				new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 		}
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, WildArts.id("moves"),
-			FabricCreativeModeTab.builder()
+			FabricItemGroup.builder()
 				.title(Component.translatable("itemGroup.wildarts"))
 				.icon(() -> new ItemStack(scroll(Moves.TIDE_SHURIKEN)))
 				.displayItems((parameters, output) -> Moves.all().stream()
@@ -57,14 +55,12 @@ public final class ModContent {
 	}
 
 	private static <T extends Entity> EntityType<T> projectile(String name, EntityType.EntityFactory<T> factory) {
-		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, WildArts.id(name));
-		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, WildArts.id(name),
 			EntityType.Builder.of(factory, MobCategory.MISC)
-				.noLootTable().sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(10).build(key));
+				.sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(10).build());
 	}
 
 	private static Item item(String name, Function<Item.Properties, Item> factory, Item.Properties properties) {
-		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, WildArts.id(name));
-		return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
+		return Registry.register(BuiltInRegistries.ITEM, WildArts.id(name), factory.apply(properties));
 	}
 }

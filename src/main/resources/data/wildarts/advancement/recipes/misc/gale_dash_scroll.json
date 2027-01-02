@@ -17,7 +17,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "wildarts:gale_dash_scroll"
+        "recipe": "wildarts:gale_dash_scroll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

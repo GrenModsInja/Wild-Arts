@@ -49,19 +49,19 @@ public class ShadowStepMove extends Move {
 		HitResult hit = ProjectileUtil.getHitResultOnViewVector(player,
 			entity -> entity instanceof LivingEntity target && Targets.canHit(player, target), RANGE);
 		if (!(hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity target)) {
-			player.sendOverlayMessage(Component.translatable("message.wildarts.no_target"));
+			player.displayClientMessage(Component.translatable("message.wildarts.no_target"), true);
 			return false;
 		}
 		Vec3 from = player.position();
 		Vec3 to = behind(level, player, target);
 		if (to == null) {
-			player.sendOverlayMessage(Component.translatable("message.wildarts.no_room"));
+			player.displayClientMessage(Component.translatable("message.wildarts.no_room"), true);
 			return false;
 		}
 		Vec3 look = target.getBoundingBox().getCenter().subtract(to.add(0, player.getEyeHeight(Pose.STANDING), 0));
 		float turn = (float) Math.toDegrees(Mth.atan2(-look.x, look.z));
 		float down = (float) -Math.toDegrees(Mth.atan2(look.y, look.horizontalDistance()));
-		if (!player.teleportTo(level, to.x, to.y, to.z, Set.of(), turn, down, true)) {
+		if (!player.teleportTo(level, to.x, to.y, to.z, Set.of(), turn, down)) {
 			return false;
 		}
 		player.resetFallDistance();

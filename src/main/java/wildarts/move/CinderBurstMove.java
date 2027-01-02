@@ -5,7 +5,6 @@ import wildarts.ModContent;
 import wildarts.MoveSound;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 
 /** Fires three cinders (four at level 5) one after another, like a blaze. Each one goes where the player is looking by then. */
@@ -45,8 +44,9 @@ public class CinderBurstMove extends Move {
 
 	private static void shoot(ServerLevel level, ServerPlayer player, float damage) {
 		ItemStack item = new ItemStack(ModContent.CINDER_ITEM);
-		Projectile.spawnProjectile(new Cinder(level, player, item, damage), level, item, projectile ->
-			projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, SPEED, 0.5F));
+		Cinder projectile = new Cinder(level, player, item, damage);
+		projectile.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, SPEED, 0.5F);
+		level.addFreshEntity(projectile);
 		MoveSound.CINDER_SHOOT.play(level, player.position());
 	}
 }

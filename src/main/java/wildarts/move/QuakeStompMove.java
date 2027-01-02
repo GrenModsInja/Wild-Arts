@@ -37,7 +37,7 @@ public class QuakeStompMove extends Move {
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
 			player.getBoundingBox().inflate(radius, 1, radius), target -> canHit(player, target, radius))) {
 			if (Hits.hurt(level, player, target, this, damage, source)) {
-				target.knockback(0.9, player.getX() - target.getX(), player.getZ() - target.getZ(), source, damage);
+				target.knockback(0.9, player.getX() - target.getX(), player.getZ() - target.getZ());
 				Bonus.DAZED.tryOn(level, player, target);
 			}
 		}

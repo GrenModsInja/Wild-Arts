@@ -1,7 +1,7 @@
 # Wild Arts
 
 Learn elemental moves from scrolls, equip four, and swap between them in a fight.
-For Minecraft Java Edition 26.4.1 with Fabric and Fabric API. In multiplayer, the server and the players both need it.
+For Minecraft Java Edition 1.21.1 with Fabric and Fabric API. In multiplayer, the server and the players both need it.
 
 ## Playing
 
@@ -83,8 +83,8 @@ Strong moves do 50% more damage, and weak ones do half.
 | Quake Stomp | skeletons, silverfish, endermites | slimes, magma cubes, ravagers |
 | Cinder Burst | strays, spiders, polar bears, snow golems | water mobs; no effect on fireproof mobs |
 | Rime Shard | blazes, magma cubes, striders, hoglins, ghasts | strays, snow golems, polar bears |
-| Arc Bolt | water mobs, iron and copper golems | creepers, breezes |
-| Vine Snare | water mobs, ravagers | blazes, magma cubes, ghasts, striders, phantoms, bogged, creakings |
+| Arc Bolt | water mobs, iron golems | creepers, breezes |
+| Vine Snare | water mobs, ravagers | blazes, magma cubes, ghasts, striders, phantoms, bogged |
 | Shadow Step | witches, pillagers, evokers, illusioners, vexes | endermen, endermites, shulkers, wardens |
 
 Data packs can add mobs from other mods to the lists in `data/wildarts/tags/entity_type`.
@@ -147,7 +147,7 @@ The chances are listed in `ScrollLoot`.
 
 ## Building
 
-Needs Java 25.
+Needs Java 21 or newer.
 
 - `./gradlew build` makes the mod in `build/libs`.
 - `./gradlew runClient` opens Minecraft with the mod.
@@ -166,7 +166,7 @@ Needs Java 25.
 1. Make a class in `src/main/java/wildarts/move` that extends `Move`.
 2. Add it to the list in `Moves`. Its scroll item is made for you.
 3. Add its name, description, damage, scroll hint, `strong` and `resisted` mobs, and `level3` and `level5` bonuses to `lang/en_us.json`, plus a scroll name.
-4. Add its art in `textures/gui/move` and `textures/item`, and copy another scroll's files in `items`, `models/item`, `recipe` and
+4. Add its art in `textures/gui/move` and `textures/item`, and copy another scroll's files in `models/item`, `recipe` and
    `advancement/recipes/misc`. Change the move in their `fabric:load_conditions` too, so that turning the move off removes its recipe.
 5. Add where its scroll is found to `ScrollLoot`.
 6. List the mobs it is strong and weak against in `data/wildarts/tags/entity_type`, and add any new combo to `Combo`.

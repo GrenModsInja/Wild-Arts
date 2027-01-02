@@ -6,10 +6,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:paper",
-    "minecraft:echo_shard",
-    "minecraft:lightning_rod",
-    "minecraft:lightning_rod"
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:echo_shard"
+    },
+    {
+      "item": "minecraft:lightning_rod"
+    },
+    {
+      "item": "minecraft:lightning_rod"
+    }
   ],
   "result": {
     "id": "wildarts:arc_bolt_scroll"

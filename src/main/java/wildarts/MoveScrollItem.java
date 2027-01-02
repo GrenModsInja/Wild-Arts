@@ -3,19 +3,18 @@ package wildarts;
 import wildarts.move.Matchup;
 import wildarts.move.Combo;
 import wildarts.move.Move;
-import java.util.function.Consumer;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 /** Teaches one move when used. More scrolls of a move the player knows level it up. */
@@ -28,32 +27,33 @@ public class MoveScrollItem extends Item {
 	}
 
 	@Override
-	public InteractionResult use(Level level, Player user, InteractionHand hand) {
+	public InteractionResultHolder<ItemStack> use(Level level, Player user, InteractionHand hand) {
+		ItemStack scroll = user.getItemInHand(hand);
 		if (!(user instanceof ServerPlayer player)) {
-			return InteractionResult.SUCCESS;
+			return InteractionResultHolder.success(scroll);
 		}
 		if (!move.enabled()) {
-			player.sendOverlayMessage(Component.translatable("message.wildarts.turned_off", move.displayName()));
-			return InteractionResult.FAIL;
+			player.displayClientMessage(Component.translatable("message.wildarts.turned_off", move.displayName()), true);
+			return InteractionResultHolder.fail(scroll);
 		}
 		PlayerMoves moves = PlayerData.moves(player);
 		int before = moves.level(move.id());
 		if (before == Move.MAX_LEVEL) {
-			player.sendOverlayMessage(Component.translatable("message.wildarts.mastered", move.displayName()));
-			return InteractionResult.FAIL;
+			player.displayClientMessage(Component.translatable("message.wildarts.mastered", move.displayName()), true);
+			return InteractionResultHolder.fail(scroll);
 		}
 		PlayerMoves updated = before == 0 ? moves.learn(move.id()) : moves.addScroll(move.id());
 		player.setAttached(PlayerData.MOVES, updated);
-		player.getItemInHand(hand).consume(1, player);
+		scroll.consume(1, player);
 		if (before > 0) {
 			levelUp(level, player, updated, before);
-			return InteractionResult.SUCCESS;
+			return InteractionResultHolder.consume(scroll);
 		}
 		// With four moves already equipped, the player has to make room for the new one.
-		player.sendOverlayMessage(updated.slots().contains(move.id())
+		player.displayClientMessage(updated.slots().contains(move.id())
 			? Component.translatable("message.wildarts.learned", move.displayName())
 			: Component.translatable("message.wildarts.learned_no_room", move.displayName(),
-				Component.keybind("key.wildarts.menu")));
+				Component.keybind("key.wildarts.menu")), true);
 		// Learning the second half of a combo is the best moment to explain it.
 		for (Combo combo : Combo.ALL) {
 			if (combo.uses(move) && combo.enabled() && updated.knows(combo.first().id()) && updated.knows(combo.second().id())) {
@@ -62,17 +62,17 @@ public class MoveScrollItem extends Item {
 			}
 		}
 		playSound(level, player, true);
-		return InteractionResult.SUCCESS;
+		return InteractionResultHolder.consume(scroll);
 	}
 
 	private void levelUp(Level level, ServerPlayer player, PlayerMoves updated, int before) {
 		int now = updated.level(move.id());
 		if (now > before) {
-			player.sendOverlayMessage(Component.translatable("message.wildarts.leveled_up",
-				move.displayName(), Move.stars(now), move.bonus(now)));
+			player.displayClientMessage(Component.translatable("message.wildarts.leveled_up",
+				move.displayName(), Move.stars(now), move.bonus(now)), true);
 		} else {
-			player.sendOverlayMessage(Component.translatable("message.wildarts.progress",
-				move.displayName(), updated.progress(move.id()), ServerSettings.toLevelUp(now)));
+			player.displayClientMessage(Component.translatable("message.wildarts.progress",
+				move.displayName(), updated.progress(move.id()), ServerSettings.toLevelUp(now)), true);
 		}
 		playSound(level, player, now > before);
 	}
@@ -92,25 +92,25 @@ public class MoveScrollItem extends Item {
 
 	@Override
 	public void appendHoverText(
-		ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
-		lines.accept(move.description().copy().withStyle(ChatFormatting.GRAY));
+		ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+		lines.add(move.description().copy().withStyle(ChatFormatting.GRAY));
 		if (!move.enabled()) {
-			lines.accept(Component.translatable("screen.wildarts.turned_off").withStyle(ChatFormatting.RED));
+			lines.add(Component.translatable("screen.wildarts.turned_off").withStyle(ChatFormatting.RED));
 		}
 		if (move.chance() > 0) {
-			lines.accept(move.chanceText().copy().withColor(0xFFE066));
+			lines.add(move.chanceText().copy().withColor(0xFFE066));
 		}
 		if (move.hurts()) {
-			lines.accept(Component.translatable("tooltip.wildarts.strong", move.goodAgainst()).withColor(Matchup.STRONG.color()));
-			lines.accept(Component.translatable("tooltip.wildarts.resisted", move.badAgainst()).withColor(Matchup.RESISTED.color()));
+			lines.add(Component.translatable("tooltip.wildarts.strong", move.goodAgainst()).withColor(Matchup.STRONG.color()));
+			lines.add(Component.translatable("tooltip.wildarts.resisted", move.badAgainst()).withColor(Matchup.RESISTED.color()));
 		}
 		for (Combo combo : Combo.ALL) {
 			if (combo.uses(move) && combo.enabled()) {
-				lines.accept(Component.translatable("tooltip.wildarts.combo", combo.first().displayName(),
+				lines.add(Component.translatable("tooltip.wildarts.combo", combo.first().displayName(),
 					combo.second().displayName(), combo.displayName()).withColor(combo.color()));
 			}
 		}
-		lines.accept(Component.translatable("tooltip.wildarts.cooldown", Move.number(move.cooldownTicks(1) / 20F))
+		lines.add(Component.translatable("tooltip.wildarts.cooldown", Move.number(move.cooldownTicks(1) / 20F))
 			.withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

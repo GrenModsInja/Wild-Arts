@@ -6,11 +6,21 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:paper",
-    "minecraft:nautilus_shell",
-    "minecraft:prismarine_crystals",
-    "minecraft:prismarine_crystals",
-    "minecraft:lapis_block"
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:nautilus_shell"
+    },
+    {
+      "item": "minecraft:prismarine_crystals"
+    },
+    {
+      "item": "minecraft:prismarine_crystals"
+    },
+    {
+      "item": "minecraft:lapis_block"
+    }
   ],
   "result": {
     "id": "wildarts:tide_shuriken_scroll"

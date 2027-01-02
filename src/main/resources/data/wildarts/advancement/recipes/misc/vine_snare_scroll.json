@@ -17,7 +17,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "wildarts:vine_snare_scroll"
+        "recipe": "wildarts:vine_snare_scroll"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -35,10 +35,10 @@ public enum Matchup {
 			return NO_EFFECT;
 		}
 		// Asking the mob itself covers other mods' mobs that water hurts.
-		if (target.is(tag("strong", move)) || move == Moves.TIDE_SHURIKEN && target.isSensitiveToWater()) {
+		if (target.getType().is(tag("strong", move)) || move == Moves.TIDE_SHURIKEN && target.isSensitiveToWater()) {
 			return STRONG;
 		}
-		return target.is(tag("resisted", move)) ? RESISTED : NORMAL;
+		return target.getType().is(tag("resisted", move)) ? RESISTED : NORMAL;
 	}
 
 	private static TagKey<EntityType<?>> tag(String kind, Move move) {

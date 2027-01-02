@@ -47,8 +47,8 @@ public class GaleDashMove extends Move {
 		List<LivingEntity> burning = Targets.near(level, player, player.position(), Combo.WILDFIRE.reach()).stream()
 			.filter(target -> Combo.ready(Moves.GALE_DASH, target) == Combo.WILDFIRE).toList();
 		for (LivingEntity target : burning) {
-			target.damageCooldownTime = 0;
-			if (!target.hurtServer(level, level.damageSources().playerAttack(player), Moves.GALE_DASH.onThisServer(moveLevel >= 3 ? 5 : 4))) {
+			target.invulnerableTime = 0;
+			if (!target.hurt(level.damageSources().playerAttack(player), Moves.GALE_DASH.onThisServer(moveLevel >= 3 ? 5 : 4))) {
 				continue;
 			}
 			Hits.celebrate(level, player, target, Combo.WILDFIRE);

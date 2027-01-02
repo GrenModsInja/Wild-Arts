@@ -6,10 +6,18 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:paper",
-    "minecraft:diamond",
-    "minecraft:blue_ice",
-    "minecraft:blue_ice"
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:blue_ice"
+    },
+    {
+      "item": "minecraft:blue_ice"
+    }
   ],
   "result": {
     "id": "wildarts:rime_shard_scroll"
